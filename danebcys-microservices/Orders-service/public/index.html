@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orders Service — Test</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f1117;
+      color: #e1e4e8;
+      min-height: 100vh;
+    }
+    header {
+      background: #161b22;
+      border-bottom: 1px solid #30363d;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { font-size: 18px; font-weight: 600; color: #f0883e; }
+    .status-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      display: inline-block; margin-right: 8px;
+    }
+    .status-dot.ok { background: #3fb950; }
+    .status-dot.err { background: #f85149; }
+    .status-dot.loading { background: #d29922; }
+
+    .container {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .card.full { grid-column: 1 / -1; }
+    .card h2 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #f0883e;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: 500;
+    }
+    .badge.get { background: #23863633; color: #3fb950; }
+    .badge.post { background: #1f6feb33; color: #58a6ff; }
+    .badge.put { background: #d2992233; color: #d29922; }
+    .badge.delete { background: #f8514933; color: #f85149; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: #8b949e;
+      margin-bottom: 4px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 8px 12px;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      color: #e1e4e8;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: #f0883e; }
+    .form-group select option { background: #0d1117; color: #e1e4e8; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      color: #fff;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:hover:not(:disabled) { opacity: 0.85; }
+    .btn-primary { background: #238636; }
+    .btn-blue { background: #1f6feb; }
+    .btn-orange { background: #f0883e; color: #000; }
+    .btn-red { background: #da3633; }
+
+    .result-box {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 12px;
+      margin-top: 12px;
+      max-height: 400px;
+      overflow-y: auto;
+      display: none;
+    }
+    .result-box pre {
+      font-size: 12px;
+      color: #e1e4e8;
+      white-space: pre-wrap;
+    }
+
+    #log-output {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      max-height: 250px;
+      overflow-y: auto;
+      line-height: 1.6;
+    }
+    .log-entry { margin-bottom: 2px; }
+    .log-time { color: #484f58; }
+    .log-ok { color: #3fb950; }
+    .log-err { color: #f85149; }
+    .log-warn { color: #d29922; }
+    .log-info { color: #f0883e; }
+
+    .flex-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .mt-8 { margin-top: 8px; }
+
+    .order-card {
+      background: #21262d;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .order-card .title { font-weight: 600; color: #f0883e; }
+    .order-card .meta { font-size: 12px; color: #8b949e; margin-top: 4px; }
+    .order-card .price { font-weight: 700; color: #3fb950; font-size: 16px; }
+    .status-badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+    .status-pending { background: #d2992233; color: #d29922; }
+    .status-paid { background: #23863633; color: #3fb950; }
+    .status-shipped { background: #1f6feb33; color: #58a6ff; }
+    .status-delivered { background: #23863633; color: #3fb950; }
+    .status-returned { background: #f8514933; color: #f85149; }
+    .status-cancelled { background: #48505833; color: #8b949e; }
+
+    @media (max-width: 768px) {
+      .container { grid-template-columns: 1fr; }
+      .form-row, .form-row-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Orders Service — Interface de test</h1>
+    <div id="health-status">
+      <span class="status-dot loading"></span>
+      <span style="font-size:13px">Connexion...</span>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- AUTH -->
+    <div class="card full">
+      <h2>Authentification</h2>
+      <div class="form-group">
+        <label>Bearer Token (access token)</label>
+        <input type="text" id="auth-token" placeholder="Coller votre access token ici">
+      </div>
+    </div>
+
+    <!-- CART: ADD -->
+    <div class="card">
+      <h2><span class="badge post">POST</span> /api/v1/cart/add — Ajouter au panier</h2>
+      <div class="form-group">
+        <label>Product ID</label>
+        <input type="text" id="cart-product-id" placeholder="UUID du produit">
+      </div>
+      <div class="form-group">
+        <label>Quantité</label>
+        <input type="number" id="cart-quantity" value="1" min="1">
+      </div>
+      <button class="btn btn-primary" id="btn-cart-add">Ajouter au panier</button>
+      <div class="result-box" id="cart-add-result">
+        <pre id="cart-add-json"></pre>
+      </div>
+    </div>
+
+    <!-- CART: VIEW -->
+    <div class="card">
+      <h2><span class="badge get">GET</span> /api/v1/cart — Voir le panier</h2>
+      <button class="btn btn-blue" id="btn-cart-view">Charger le panier</button>
+      <div class="result-box" id="cart-view-result">
+        <pre id="cart-view-json"></pre>
+      </div>
+    </div>
+
+    <!-- CART: UPDATE -->
+    <div class="card">
+      <h2><span class="badge put">PUT</span> /api/v1/cart/:itemId — Modifier quantité</h2>
+      <div class="form-group">
+        <label>Item ID (cart_item UUID)</label>
+        <input type="text" id="cart-update-id" placeholder="UUID de l'item panier">
+      </div>
+      <div class="form-group">
+        <label>Nouvelle quantité</label>
+        <input type="number" id="cart-update-qty" value="2" min="1">
+      </div>
+      <button class="btn btn-orange" id="btn-cart-update">Modifier</button>
+      <div class="result-box" id="cart-update-result">
+        <pre id="cart-update-json"></pre>
+      </div>
+    </div>
+
+    <!-- CART: DELETE -->
+    <div class="card">
+      <h2><span class="badge delete">DELETE</span> /api/v1/cart/:itemId — Supprimer du panier</h2>
+      <div class="form-group">
+        <label>Item ID (cart_item UUID)</label>
+        <input type="text" id="cart-delete-id" placeholder="UUID de l'item panier">
+      </div>
+      <button class="btn btn-red" id="btn-cart-delete">Supprimer</button>
+      <div class="result-box" id="cart-delete-result">
+        <pre id="cart-delete-json"></pre>
+      </div>
+    </div>
+
+    <!-- ORDER: CREATE -->
+    <div class="card">
+      <h2><span class="badge post">POST</span> /api/v1/orders — Créer commande</h2>
+      <div class="form-group">
+        <label>Address ID (optionnel)</label>
+        <input type="text" id="order-address-id" placeholder="UUID de l'adresse">
+      </div>
+      <div class="form-group">
+        <label>Méthode de paiement</label>
+        <select id="order-payment-method">
+          <option value="card">Carte bancaire</option>
+          <option value="paypal">PayPal</option>
+          <option value="mobile_money">Mobile Money</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" id="btn-order-create">Passer la commande</button>
+      <div class="result-box" id="order-create-result">
+        <pre id="order-create-json"></pre>
+      </div>
+    </div>
+
+    <!-- ORDER: LIST -->
+    <div class="card">
+      <h2><span class="badge get">GET</span> /api/v1/orders — Mes commandes</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Statut (filtre)</label>
+          <select id="order-filter-status">
+            <option value="">Tous</option>
+            <option value="pending">Pending</option>
+            <option value="paid">Paid</option>
+            <option value="shipped">Shipped</option>
+            <option value="delivered">Delivered</option>
+            <option value="returned">Returned</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Page</label>
+          <input type="number" id="order-page" value="1" min="1">
+        </div>
+      </div>
+      <button class="btn btn-blue" id="btn-order-list">Charger</button>
+      <div class="result-box" id="order-list-result">
+        <pre id="order-list-json"></pre>
+      </div>
+    </div>
+
+    <!-- ORDER: DETAIL -->
+    <div class="card">
+      <h2><span class="badge get">GET</span> /api/v1/orders/:id — Détail commande</h2>
+      <div class="form-group">
+        <label>Order ID</label>
+        <input type="text" id="order-detail-id" placeholder="UUID de la commande">
+      </div>
+      <button class="btn btn-blue" id="btn-order-detail">Charger</button>
+      <div class="result-box" id="order-detail-result">
+        <pre id="order-detail-json"></pre>
+      </div>
+    </div>
+
+    <!-- ORDER: UPDATE STATUS -->
+    <div class="card">
+      <h2><span class="badge put">PUT</span> /api/v1/orders/:id/status — Changer statut</h2>
+      <div class="form-group">
+        <label>Order ID</label>
+        <input type="text" id="order-status-id" placeholder="UUID de la commande">
+      </div>
+      <div class="form-group">
+        <label>Nouveau statut</label>
+        <select id="order-new-status">
+          <option value="paid">paid</option>
+          <option value="shipped">shipped</option>
+          <option value="delivered">delivered</option>
+          <option value="cancelled">cancelled</option>
+        </select>
+      </div>
+      <button class="btn btn-orange" id="btn-order-status">Mettre à jour</button>
+      <div class="result-box" id="order-status-result">
+        <pre id="order-status-json"></pre>
+      </div>
+    </div>
+
+    <!-- ORDER: PAY -->
+    <div class="card">
+      <h2><span class="badge post">POST</span> /api/v1/orders/:id/pay — Simuler paiement</h2>
+      <div class="form-group">
+        <label>Order ID</label>
+        <input type="text" id="order-pay-id" placeholder="UUID de la commande">
+      </div>
+      <button class="btn btn-primary" id="btn-order-pay">Simuler paiement</button>
+      <div class="result-box" id="order-pay-result">
+        <pre id="order-pay-json"></pre>
+      </div>
+    </div>
+
+    <!-- ORDER: RETURN -->
+    <div class="card">
+      <h2><span class="badge post">POST</span> /api/v1/orders/:id/return — Demander retour</h2>
+      <div class="form-group">
+        <label>Order ID</label>
+        <input type="text" id="order-return-id" placeholder="UUID de la commande">
+      </div>
+      <div class="form-group">
+        <label>Raison</label>
+        <input type="text" id="order-return-reason" placeholder="Produit défectueux, erreur...">
+      </div>
+      <button class="btn btn-red" id="btn-order-return">Demander retour</button>
+      <div class="result-box" id="order-return-result">
+        <pre id="order-return-json"></pre>
+      </div>
+    </div>
+
+    <!-- INTERNAL -->
+    <div class="card full">
+      <h2><span class="badge post">INTERNAL</span> Routes internes (X-Service-Key)</h2>
+      <div class="form-group">
+        <label>X-Service-Key</label>
+        <input type="text" id="service-key" placeholder="Coller INTER_SERVICE_KEY ici">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>User ID (orders by user)</label>
+          <input type="text" id="internal-user-id" placeholder="UUID utilisateur">
+        </div>
+        <div class="form-group">
+          <label>Order ID (order detail)</label>
+          <input type="text" id="internal-order-id" placeholder="UUID commande">
+        </div>
+      </div>
+      <div class="flex-row">
+        <button class="btn btn-blue" id="btn-internal-user-orders">Commandes utilisateur</button>
+        <button class="btn btn-orange" id="btn-internal-order-detail">Détail commande</button>
+      </div>
+      <div class="result-box" id="internal-result">
+        <pre id="internal-json"></pre>
+      </div>
+    </div>
+
+    <!-- LOG -->
+    <div class="card full">
+      <h2>Console</h2>
+      <div id="log-output"></div>
+    </div>
+
+  </div>
+
+  <script src="/test.js"></script>
+</body>
+</html>

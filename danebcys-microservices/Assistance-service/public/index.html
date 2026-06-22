@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assistance Service - Test Interface</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f1117; color: #e6edf3; min-height: 100vh; padding: 20px; }
+    h1 { text-align: center; color: #f0883e; margin-bottom: 8px; font-size: 1.8rem; }
+    .subtitle { text-align: center; color: #8b949e; margin-bottom: 24px; font-size: 0.9rem; }
+    .auth-bar { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 16px; margin-bottom: 24px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .auth-bar label { color: #f0883e; font-weight: 600; white-space: nowrap; }
+    .auth-bar input { flex: 1; min-width: 250px; background: #0d1117; border: 1px solid #30363d; color: #e6edf3; padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; font-family: monospace; }
+    .auth-bar input:focus { outline: none; border-color: #f0883e; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 20px; }
+    .card h2 { color: #f0883e; font-size: 1.1rem; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid #30363d; }
+    .card.full { grid-column: 1 / -1; }
+
+    input, textarea, select { width: 100%; background: #0d1117; border: 1px solid #30363d; color: #e6edf3; padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; margin-bottom: 10px; font-family: inherit; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: #f0883e; }
+    textarea { resize: vertical; min-height: 60px; }
+
+    .btn { background: #f0883e; color: #0f1117; border: none; padding: 8px 18px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem; transition: opacity 0.2s; }
+    .btn:hover { opacity: 0.85; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-sm { padding: 5px 12px; font-size: 0.8rem; }
+    .btn-secondary { background: #30363d; color: #e6edf3; }
+
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 120px; }
+
+    .result { background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 12px; margin-top: 12px; max-height: 350px; overflow-y: auto; font-size: 0.83rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+    .result:empty { display: none; }
+    .result .bot-msg { color: #58a6ff; }
+    .result .user-msg { color: #f0883e; }
+    .result .agent-msg { color: #3fb950; }
+    .result .error { color: #f85149; }
+    .result .info { color: #8b949e; }
+
+    .ticket-list { list-style: none; }
+    .ticket-list li { background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 10px 14px; margin-bottom: 8px; cursor: pointer; transition: border-color 0.2s; display: flex; justify-content: space-between; align-items: center; }
+    .ticket-list li:hover { border-color: #f0883e; }
+    .ticket-list .tid { font-family: monospace; color: #f0883e; font-size: 0.85rem; }
+    .ticket-list .tstatus { font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; }
+    .status-open { background: #1f6feb33; color: #58a6ff; }
+    .status-in_progress { background: #f0883e33; color: #f0883e; }
+    .status-resolved { background: #3fb95033; color: #3fb950; }
+    .status-closed { background: #8b949e33; color: #8b949e; }
+
+    .messages-box { max-height: 300px; overflow-y: auto; }
+    .chat-container { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; min-height: 280px; }
+    .chat-messages { padding: 12px; max-height: 220px; overflow-y: auto; }
+    .chat-msg { margin-bottom: 10px; padding: 8px 12px; border-radius: 12px; max-width: 85%; font-size: 0.9rem; }
+    .chat-msg.bot { background: #21262d; margin-right: auto; border-bottom-left-radius: 4px; }
+    .chat-msg.user { background: #f0883e33; margin-left: auto; border-bottom-right-radius: 4px; color: #f0883e; }
+    .chat-buttons { padding: 10px 12px; border-top: 1px solid #30363d; display: flex; flex-wrap: wrap; gap: 6px; }
+    .chat-btn { padding: 6px 12px; font-size: 0.8rem; border-radius: 16px; background: #30363d; color: #e6edf3; border: 1px solid #484f58; cursor: pointer; transition: all 0.2s; }
+    .chat-btn:hover { background: #f0883e; color: #0f1117; border-color: #f0883e; }
+    .msg { padding: 8px 12px; margin-bottom: 6px; border-radius: 6px; }
+    .msg.user { background: #f0883e15; border-left: 3px solid #f0883e; }
+    .msg.agent { background: #3fb95015; border-left: 3px solid #3fb950; }
+    .msg.bot { background: #58a6ff15; border-left: 3px solid #58a6ff; }
+    .msg .meta { font-size: 0.75rem; color: #8b949e; margin-bottom: 4px; }
+    .msg .content { font-size: 0.85rem; }
+
+    .log-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .log-table th { text-align: left; color: #f0883e; padding: 6px 8px; border-bottom: 1px solid #30363d; }
+    .log-table td { padding: 6px 8px; border-bottom: 1px solid #21262d; color: #8b949e; }
+
+    .pagination { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+    .hidden { display: none; }
+    .mb { margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Assistance Service</h1>
+  <p class="subtitle">Bot IA & Support Tickets — DANEBCYS Platform — Port 3007</p>
+
+  <div class="auth-bar">
+    <label>Access Token :</label>
+    <input type="text" id="tokenInput" placeholder="Collez votre access token ici...">
+  </div>
+
+  <div class="grid">
+    <!-- Bot Chat (style Telegram) -->
+    <div class="card">
+      <h2>💬 Chat Bot IA</h2>
+      <div class="chat-container">
+        <div id="chatMessages" class="chat-messages"></div>
+        <div id="chatButtons" class="chat-buttons"></div>
+      </div>
+    </div>
+
+    <!-- Create Ticket -->
+    <div class="card">
+      <h2>🎫 Créer un Ticket</h2>
+      <input type="text" id="ticketSubject" placeholder="Sujet du ticket">
+      <textarea id="ticketMessage" placeholder="Décrivez votre problème..."></textarea>
+      <button class="btn" onclick="createTicket()">Créer le ticket</button>
+      <div class="result" id="createTicketResult"></div>
+    </div>
+
+    <!-- My Tickets -->
+    <div class="card">
+      <h2>📋 Mes Tickets</h2>
+      <div class="row mb">
+        <select id="myTicketStatus">
+          <option value="">Tous les statuts</option>
+          <option value="open">Ouvert</option>
+          <option value="in_progress">En cours</option>
+          <option value="resolved">Résolu</option>
+          <option value="closed">Fermé</option>
+        </select>
+        <button class="btn btn-sm" onclick="loadMyTickets()">Charger</button>
+      </div>
+      <ul class="ticket-list" id="myTicketsList"></ul>
+      <div class="pagination" id="myTicketsPagination"></div>
+    </div>
+
+    <!-- Ticket Detail -->
+    <div class="card">
+      <h2>🔍 Détail du Ticket</h2>
+      <div class="row mb">
+        <input type="text" id="ticketIdInput" placeholder="TICKET-XXXXXX">
+        <button class="btn btn-sm" onclick="loadTicketDetail()">Charger</button>
+      </div>
+      <div id="ticketDetailInfo" class="result"></div>
+      <div id="ticketMessages" class="messages-box"></div>
+    </div>
+
+    <!-- Admin: All Tickets -->
+    <div class="card">
+      <h2>🛡️ Admin — Tous les Tickets</h2>
+      <div class="row mb">
+        <select id="adminTicketStatus">
+          <option value="">Tous</option>
+          <option value="open">Ouvert</option>
+          <option value="in_progress">En cours</option>
+          <option value="resolved">Résolu</option>
+          <option value="closed">Fermé</option>
+        </select>
+        <input type="text" id="adminTicketUserId" placeholder="User ID (optionnel)" style="flex:2;">
+        <button class="btn btn-sm" onclick="loadAdminTickets()">Charger</button>
+      </div>
+      <ul class="ticket-list" id="adminTicketsList"></ul>
+      <div class="pagination" id="adminTicketsPagination"></div>
+      <div id="adminTicketActions" class="hidden" style="margin-top:12px; border-top:1px solid #30363d; padding-top:12px;">
+        <p style="color:#8b949e; font-size:0.8rem; margin-bottom:8px;">Actions sur : <span id="actionTicketId" style="color:#f0883e;"></span></p>
+        <div class="row mb">
+          <select id="adminStatusSelect">
+            <option value="open">open</option>
+            <option value="in_progress">in_progress</option>
+            <option value="resolved">resolved</option>
+            <option value="closed">closed</option>
+          </select>
+          <button class="btn btn-sm" onclick="adminUpdateStatus()">Changer statut</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin: Logs -->
+    <div class="card">
+      <h2>📝 Admin — Logs</h2>
+      <div class="row mb">
+        <input type="text" id="logServiceName" placeholder="Service name (optionnel)">
+        <input type="text" id="logUserId" placeholder="User ID (optionnel)">
+        <button class="btn btn-sm" onclick="loadLogs()">Charger</button>
+      </div>
+      <table class="log-table" id="logsTable">
+        <thead>
+          <tr><th>Date</th><th>Action</th><th>Détails</th><th>Service</th><th>User</th></tr>
+        </thead>
+        <tbody id="logsBody"></tbody>
+      </table>
+      <div class="pagination" id="logsPagination"></div>
+    </div>
+  </div>
+
+  <script src="test.js"></script>
+</body>
+</html>

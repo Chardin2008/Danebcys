@@ -1,0 +1,61 @@
+{
+  "greeting": "Bonjour ! Comment puis-je vous aider ?",
+  "notListedLabel": "Mon problème n'est pas répertorié",
+  "categories": [
+    {
+      "id": "livraison",
+      "label": "Livraison",
+      "message": "Que souhaitez-vous savoir sur la livraison ?",
+      "topics": [
+        { "id": "livraison-suivi", "label": "Suivi de ma commande", "answer": "Rendez-vous dans Mes commandes > Détail de la commande pour voir le statut de livraison en temps réel." },
+        { "id": "livraison-delais", "label": "Délais de livraison", "answer": "Les délais varient de 2 à 7 jours ouvrés selon le vendeur et votre localisation." },
+        { "id": "livraison-gratuite", "label": "Livraison gratuite", "answer": "La livraison est gratuite pour les commandes supérieures à 50€. En dessous, des frais de 4.99€ s'appliquent." }
+      ]
+    },
+    {
+      "id": "retours",
+      "label": "Retours & Remboursements",
+      "message": "Que souhaitez-vous savoir ?",
+      "topics": [
+        { "id": "retour-article", "label": "Retourner un article", "answer": "Depuis Mes commandes, sélectionnez la commande puis cliquez sur 'Demander un retour'. Vous avez 14 jours après réception." },
+        { "id": "retour-remboursement", "label": "Remboursement", "answer": "Le remboursement est effectué sous 5 à 10 jours ouvrés après réception du retour par le vendeur." }
+      ]
+    },
+    {
+      "id": "compte",
+      "label": "Mon compte",
+      "message": "Que souhaitez-vous faire ?",
+      "topics": [
+        { "id": "compte-profil", "label": "Modifier mon profil", "answer": "Allez dans Paramètres > Mon profil. Vous pouvez modifier votre nom, téléphone et pays." },
+        { "id": "compte-mot-de-passe", "label": "Mot de passe oublié", "answer": "Sur la page de connexion, cliquez sur 'Mot de passe oublié'. Un code de réinitialisation vous sera envoyé par email." },
+        { "id": "compte-supprimer", "label": "Supprimer mon compte", "answer": "Dans Paramètres > Mon profil, cliquez sur 'Supprimer mon compte'. Cette action est irréversible." }
+      ]
+    },
+    {
+      "id": "paiement",
+      "label": "Paiement",
+      "message": "Que souhaitez-vous savoir ?",
+      "topics": [
+        { "id": "paiement-moyens", "label": "Moyens de paiement", "answer": "Nous acceptons les cartes bancaires, PayPal et le mobile money." },
+        { "id": "paiement-echoue", "label": "Mon paiement a échoué", "answer": "Vérifiez vos informations bancaires et réessayez. Si le problème persiste, contactez votre banque ou créez un ticket d'assistance." }
+      ]
+    },
+    {
+      "id": "annonces",
+      "label": "Vendre / Annonces",
+      "message": "Comment puis-je vous aider ?",
+      "topics": [
+        { "id": "annonces-vendre", "label": "Créer une annonce", "answer": "Allez dans Mes annonces > Créer une annonce. Remplissez le titre, description, prix, catégorie et ajoutez des photos." },
+        { "id": "abonnement-premium", "label": "Abonnement Premium", "answer": "L'abonnement Premium offre la livraison gratuite, des réductions exclusives et un accès prioritaire au support." }
+      ]
+    },
+    {
+      "id": "messagerie",
+      "label": "Contacter un vendeur",
+      "message": "Comment contacter un vendeur ?",
+      "topics": [
+        { "id": "messagerie-vendeur", "label": "Envoyer un message", "answer": "Sur la page de l'annonce, cliquez sur 'Contacter le vendeur' pour envoyer un message." }
+      ]
+    }
+  ]
+}
