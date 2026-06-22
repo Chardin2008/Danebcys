@@ -1,0 +1,14 @@
+
+/* Styles for sponsor image to fully fill the sponsor box */
+.sponsor-img-wrapper {
+	overflow: hidden;
+	width: 100%;
+	height: 100%;
+}
+.sponsor-img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+

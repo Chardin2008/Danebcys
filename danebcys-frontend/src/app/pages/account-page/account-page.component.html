@@ -1,0 +1,121 @@
+<main class="max-w-[1100px] mx-auto p-4 min-h-screen">
+  @if (newMessagesPopupCount() !== null) {
+    <div class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] px-6 py-4 rounded-lg shadow-lg bg-brand-accent text-brand-DEFAULT font-semibold flex items-center gap-2 fade-in" role="alert">
+      <i class="fas fa-envelope"></i>
+      <span>{{ getNewMessagesPopupText() }}</span>
+      <a routerLink="/account/messaging" class="ml-2 underline hover:no-underline">{{ t('account.cards.messaging.title') }}</a>
+    </div>
+  }
+  <h1 class="text-3xl font-bold mb-2">{{ t('account.title') }}</h1>
+  <p class="text-sm text-gray-500 mb-6">{{ authService.user()?.email }}</p>
+
+  @if (isAdmin()) {
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
+      <article class="rounded-lg border bg-white dark:bg-gray-800 p-3">
+        <div class="text-xs text-gray-500">Paiements en attente</div>
+        <div class="text-2xl font-bold">{{ pendingPaymentsCount() }}</div>
+      </article>
+      <article class="rounded-lg border bg-white dark:bg-gray-800 p-3">
+        <div class="text-xs text-gray-500">Utilisateurs</div>
+        <div class="text-2xl font-bold">{{ usersTotalCount() }}</div>
+      </article>
+    </section>
+  } @else if (isAssistance()) {
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
+      <article class="rounded-lg border bg-white dark:bg-gray-800 p-3">
+        <div class="text-xs text-gray-500">Tickets</div>
+        <div class="text-2xl font-bold">{{ ticketsCount() }}</div>
+      </article>
+    </section>
+  } @else if (isSeller()) {
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
+      <article class="rounded-lg border bg-white dark:bg-gray-800 p-3">
+        <div class="text-xs text-gray-500">Stock total</div>
+        <div class="text-2xl font-bold">{{ sellerTotalStock() }}</div>
+      </article>
+      <article class="rounded-lg border bg-white dark:bg-gray-800 p-3">
+        <div class="text-xs text-gray-500">Annonces</div>
+        <div class="text-2xl font-bold">{{ sellerProductsCount() }}</div>
+      </article>
+      <article class="rounded-lg border bg-white dark:bg-gray-800 p-3">
+        <div class="text-xs text-gray-500">Commandes en attente</div>
+        <div class="text-2xl font-bold">{{ sellerOrdersPendingCount() }}</div>
+      </article>
+      <article class="rounded-lg border bg-white dark:bg-gray-800 p-3">
+        <div class="text-xs text-gray-500">Notifications non lues</div>
+        <div class="text-2xl font-bold">{{ unreadNotifications() }}</div>
+      </article>
+      <article class="rounded-lg border bg-white dark:bg-gray-800 p-3">
+        <div class="text-xs text-gray-500">Messages non lus</div>
+        <div class="text-2xl font-bold">{{ unreadMessages() }}</div>
+      </article>
+      <article class="rounded-lg border bg-white dark:bg-gray-800 p-3">
+        <div class="text-xs text-gray-500">Plan vendeur</div>
+        <div class="text-xl font-bold">{{ sellerPlanLabel() ?? 'Aucun' }}</div>
+      </article>
+    </section>
+  } @else {
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
+      <article class="rounded-lg border bg-white dark:bg-gray-800 p-3">
+        <div class="text-xs text-gray-500">Commandes</div>
+        <div class="text-2xl font-bold">{{ ordersCount() }}</div>
+      </article>
+      <article class="rounded-lg border bg-white dark:bg-gray-800 p-3">
+        <div class="text-xs text-gray-500">Favoris</div>
+        <div class="text-2xl font-bold">{{ favoritesCount() }}</div>
+      </article>
+      <article class="rounded-lg border bg-white dark:bg-gray-800 p-3">
+        <div class="text-xs text-gray-500">Notifications non lues</div>
+        <div class="text-2xl font-bold">{{ unreadNotifications() }}</div>
+      </article>
+      <article class="rounded-lg border bg-white dark:bg-gray-800 p-3">
+        <div class="text-xs text-gray-500">Messages non lus</div>
+        <div class="text-2xl font-bold">{{ unreadMessages() }}</div>
+      </article>
+      <article class="rounded-lg border bg-white dark:bg-gray-800 p-3">
+        <div class="text-xs text-gray-500">Statut premium</div>
+        <div class="text-xl font-bold">{{ premiumPlanLabel() ?? premiumStatusLabel() }}</div>
+      </article>
+    </section>
+  }
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    @for (card of cards(); track card.titleKey) {
+      <a [routerLink]="card.route" class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 bg-white dark:bg-gray-800 hover:shadow-md transition block">
+        <div class="flex items-start gap-3">
+          <div class="h-10 w-10 rounded-full bg-cyan-100 text-cyan-700 flex items-center justify-center">
+            <i [class]="card.icon"></i>
+          </div>
+          <div>
+            <h2 class="font-semibold">{{ t(card.titleKey) }}</h2>
+            <p class="text-xs text-gray-500 mt-1">{{ t(card.subtitleKey) }}</p>
+          </div>
+        </div>
+      </a>
+    }
+  </div>
+
+  @if (isClientOrSeller()) {
+    <section class="mt-8 rounded-lg border bg-white dark:bg-gray-800 p-4">
+      <h2 class="font-bold mb-3">Dernieres commandes</h2>
+      @if (loading()) {
+        <p class="text-sm text-gray-500">Chargement...</p>
+      } @else if (recentOrders().length === 0) {
+        <p class="text-sm text-gray-500">Aucune commande pour le moment.</p>
+      } @else {
+        <div class="space-y-2">
+          @for (order of recentOrders(); track order.id) {
+            <div class="rounded border p-3 text-sm flex items-center justify-between gap-3">
+              <div>
+                <div class="font-semibold">#{{ order.id }}</div>
+                <div class="text-gray-500">{{ order.created_at | date: 'short' }}</div>
+              </div>
+              <div class="font-semibold">{{ order.total_amount | currency: 'EUR' }}</div>
+              <div class="uppercase text-xs">{{ order.status }}</div>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  }
+</main>

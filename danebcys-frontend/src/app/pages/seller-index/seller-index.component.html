@@ -1,0 +1,46 @@
+<main class="max-w-[1000px] mx-auto p-4 min-h-screen">
+  <div class="mb-8">
+    <h1 class="text-2xl font-bold mb-2">{{ t('seller.title') }}</h1>
+    <p class="text-sm text-gray-600 dark:text-gray-300">{{ t('seller.subtitle') }}</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+    <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+      <h2 class="font-bold text-lg mb-2">Bienvenue sur l'espace vendeur</h2>
+      <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">
+        Creez votre compte vendeur, verifiez votre email, choisissez une formule annuelle et commencez a vendre apres validation admin.
+      </p>
+      <ul class="text-sm space-y-2 mb-4">
+        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i> Mise en ligne gratuite</li>
+        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i> Paiement sécurisé</li>
+        <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i> Livraison facilitée</li>
+      </ul>
+      <button (click)="startSellerFlow()" class="bg-brand-accent text-brand-DEFAULT px-4 py-2 rounded font-bold hover:bg-yellow-500 transition">
+        <i class="fas fa-plus-circle mr-1"></i> {{ t('seller.create') }}
+      </button>
+    </div>
+    <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+      <h2 class="font-bold text-lg mb-2">Vue d'ensemble</h2>
+      <div class="grid grid-cols-2 gap-4 text-sm">
+        <div class="bg-gray-50 dark:bg-gray-900 rounded p-3">
+          <div class="text-2xl font-bold text-brand-accent">0</div>
+          <div class="text-gray-600 dark:text-gray-400">Annonces actives</div>
+        </div>
+        <div class="bg-gray-50 dark:bg-gray-900 rounded p-3">
+          <div class="text-2xl font-bold text-brand-accent">0</div>
+          <div class="text-gray-600 dark:text-gray-400">Ventes ce mois</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-brand-light text-white p-6 rounded-lg">
+    <h2 class="font-bold text-lg mb-2">Commencer à vendre</h2>
+    <p class="text-sm mb-4 opacity-90">
+      Déposez votre première annonce en quelques clics. DANEBCYS s'occupe du reste.
+    </p>
+    <button (click)="startSellerFlow()" class="inline-block bg-brand-accent text-brand-DEFAULT px-6 py-2 rounded font-bold hover:bg-yellow-500 transition">
+      <i class="fas fa-plus-circle mr-1"></i> {{ t('seller.create') }}
+    </button>
+  </div>
+</main>

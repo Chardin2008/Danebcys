@@ -1,0 +1,43 @@
+@if (visible()) {
+  <div class="fixed bottom-0 left-0 right-0 z-[100] bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 shadow-[0_-4px_20px_rgba(0,0,0,0.15)]">
+    <div class="container mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="text-sm text-gray-700 dark:text-gray-300 flex-1">
+        {{ t('cookie.banner') }}
+      </p>
+      <div class="flex gap-3 shrink-0">
+        <button
+          (click)="refuse()"
+          class="px-4 py-2 border border-gray-400 rounded font-semibold text-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+        >
+          {{ t('cookie.refuse') }}
+        </button>
+        <button
+          (click)="accept()"
+          class="px-4 py-2 bg-brand-accent text-brand-DEFAULT rounded font-semibold text-sm hover:opacity-90 transition"
+        >
+          {{ t('cookie.accept') }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (showModal()) {
+  <div class="fixed inset-0 bg-black/50 z-[101] flex items-center justify-center p-4" (click)="closeModal()">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-lg w-full p-6" (click)="$event.stopPropagation()">
+      <h2 class="text-xl font-bold mb-4">{{ t('cookie.title') }}</h2>
+      <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">{{ t('cookie.description') }}</p>
+      <div class="flex gap-3 justify-end">
+        <button (click)="refuse()" class="px-4 py-2 border rounded font-semibold hover:bg-gray-100 dark:hover:bg-gray-700">
+          {{ t('cookie.refuse') }}
+        </button>
+        <button (click)="accept()" class="px-4 py-2 bg-brand-accent text-brand-DEFAULT rounded font-semibold hover:opacity-90">
+          {{ t('cookie.accept') }}
+        </button>
+      </div>
+      <button (click)="closeModal()" class="mt-4 text-sm text-gray-500 hover:underline">
+        {{ t('cookie.close') }}
+      </button>
+    </div>
+  </div>
+}

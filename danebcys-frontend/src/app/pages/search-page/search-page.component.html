@@ -1,0 +1,42 @@
+<main class="max-w-[1500px] mx-auto p-4 min-h-screen">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
+    <h1 class="text-2xl font-bold">{{ isFlashMode() ? t('home.flash') : t('search.title') }}</h1>
+    @if (!isFlashMode()) {
+    <div class="flex items-center gap-2">
+      <label for="sort" class="text-sm text-gray-600 dark:text-gray-400">Trier par :</label>
+      <select
+        id="sort"
+        class="border border-gray-300 dark:border-gray-600 rounded px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm"
+        [ngModel]="currentSort()"
+        (ngModelChange)="onSortChange($event)"
+      >
+        @for (opt of sortOptions; track opt.value) {
+          <option [value]="opt.value">{{ t(opt.labelKey) }}</option>
+        }
+      </select>
+    </div>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="text-sm text-gray-500">{{ i18n.t('common.loading') }}</div>
+  } @else if (products().length === 0) {
+    <div class="text-sm text-gray-500">{{ t('search.noResults') }}</div>
+  } @else {
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      @for (product of products(); track product.productId) {
+        <article class="rounded-lg border border-gray-200 p-3 bg-white dark:bg-gray-800">
+          <a [routerLink]="['/product', product.productId]" class="block">
+            <img [src]="product.images[0] || 'https://placehold.co/500x300?text=Produit'" [alt]="product.title" class="h-36 w-full object-cover rounded" />
+            <h2 class="font-semibold text-sm mt-2 line-clamp-2 hover:text-brand-accent">{{ product.title }}</h2>
+          </a>
+          <div class="text-xs text-gray-500 mt-1">{{ product.city }} · {{ (product.reviewsCount ?? 0) > 0 ? (product.reviewsCount + ' avis') : 'Aucun avis' }}</div>
+          <div class="font-bold mt-2">{{ product.price | currency: 'EUR' }}</div>
+          <button (click)="addToCart(product)" class="mt-2 w-full text-xs bg-brand-accent text-brand-DEFAULT py-2 rounded font-semibold hover:opacity-90 hover:scale-[1.02] transition">
+            {{ i18n.t('home.addToCart') }}
+          </button>
+        </article>
+      }
+    </div>
+  }
+</main>

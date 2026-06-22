@@ -1,0 +1,124 @@
+<main class="messaging-container">
+  <div class="flex items-center gap-4 mb-4 px-2">
+    <a routerLink="/account" class="text-blue-600 hover:underline">← {{ t('account.title') }}</a>
+    <h1 class="text-xl font-bold">{{ t('account.cards.messaging.title') }}</h1>
+  </div>
+
+  @if (error()) {
+    <div class="mb-4 mx-2 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">{{ error() }}</div>
+  }
+
+  <div class="messaging-layout">
+    <!-- Liste des conversations (gauche / haut mobile) -->
+    <aside class="thread-list">
+      @if (loading()) {
+        <p class="p-4 text-sm text-gray-500">{{ t('common.loading') }}</p>
+      } @else if (threads().length === 0) {
+        <div class="p-4 text-center text-sm text-gray-500">
+          <p>Aucune conversation.</p>
+          @if (isClientReadOnly) {
+            <p class="mt-2">Vous recevrez ici les messages de l'assistance et de l'admin.</p>
+          } @else {
+            <p class="mt-2">L'assistance et l'admin peuvent vous envoyer des messages.</p>
+          }
+        </div>
+      } @else {
+        <div class="thread-items">
+          @for (thread of threads(); track thread.thread_code) {
+            <button
+              type="button"
+              (click)="selectThread(thread)"
+              class="thread-item"
+              [class.thread-item--active]="selectedThread()?.thread_code === thread.thread_code"
+            >
+              <div class="thread-item-content">
+                <div class="flex justify-between items-start gap-2">
+                  <p class="thread-item-title">{{ getThreadTitle(thread) }}</p>
+                  @if (thread.unread_count > 0) {
+                    <span class="thread-badge">{{ thread.unread_count }}</span>
+                  }
+                </div>
+                <p class="thread-item-preview">{{ thread.last_message.content | slice:0:50 }}{{ thread.last_message.content.length > 50 ? '…' : '' }}</p>
+                <p class="thread-item-time">{{ thread.last_message.created_at | date:'short' }}</p>
+              </div>
+            </button>
+          }
+        </div>
+      }
+    </aside>
+
+    <!-- Zone de conversation (droite / bas mobile) -->
+    <section class="conversation-panel">
+      @if (!selectedThread()) {
+        <div class="conversation-empty">
+          @if (isClientReadOnly) {
+            <p class="text-gray-500">Sélectionnez une conversation pour lire les messages de l'assistance et de l'admin.</p>
+          } @else {
+            <p class="text-gray-500">Sélectionnez une conversation ou contactez un vendeur depuis une fiche produit.</p>
+          }
+        </div>
+      } @else {
+        <div class="conversation-header">
+          <h2 class="font-semibold">{{ getThreadTitle(selectedThread()!) }}</h2>
+          @if (selectedThread()!.ad_id && selectedThread()!.ad_id !== 'admin') {
+            <a [routerLink]="['/product', selectedThread()!.ad_id]" class="text-sm text-blue-600 hover:underline">Voir l'annonce</a>
+          }
+        </div>
+
+        <div class="messages-container" #messagesContainer>
+          @if (messagesLoading()) {
+            <p class="text-sm text-gray-500 p-4">{{ t('common.loading') }}</p>
+          } @else {
+            @for (msg of messages(); track msg.messageId) {
+              <div
+                class="message-row"
+                [class.message-row--sent]="isSentByMe(msg)"
+                [class.message-row--received]="!isSentByMe(msg)"
+              >
+                <div class="message-bubble">
+                  <p class="message-content">{{ msg.content }}</p>
+                  <div class="message-meta">
+                    <span class="message-time">{{ msg.created_at | date:'shortTime' }}</span>
+                    @if (isSentByMe(msg) && msg.is_read) {
+                      <span class="message-read" title="Lu">✓✓</span>
+                    } @else if (isSentByMe(msg)) {
+                      <span class="message-sent" title="Envoyé">✓</span>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          }
+        </div>
+
+        @if (!isClientReadOnly) {
+          <div class="message-input-area">
+            @if (sendError()) {
+              <p class="text-sm text-red-600 mb-2">{{ sendError() }}</p>
+            }
+            <div class="flex gap-2">
+              <textarea
+                [(ngModel)]="newMessage"
+                (keydown.enter)="$event.preventDefault(); sendMessage()"
+                placeholder="Écrivez votre message..."
+                class="message-input"
+                rows="2"
+              ></textarea>
+              <button
+                (click)="sendMessage()"
+                [disabled]="sendLoading() || !newMessage.trim()"
+                class="send-btn"
+              >
+                Envoyer
+              </button>
+            </div>
+          </div>
+        } @else {
+          <div class="message-input-area p-3 bg-gray-50 dark:bg-gray-800 rounded text-sm text-gray-600 dark:text-gray-400">
+            Lecture seule. Vous recevez les messages de l'assistance et de l'admin.
+          </div>
+        }
+      }
+    </section>
+  </div>
+</main>

@@ -1,0 +1,86 @@
+<div
+  class="fixed inset-0 bg-black bg-opacity-50 z-40"
+  [class.hidden]="!isSidebarOpen"
+  (click)="menuToggle.emit()"
+></div>
+
+<div class="bg-brand-secondary text-white text-sm py-2 px-4 flex items-center gap-6 overflow-x-auto hide-scroll shadow-inner">
+  <button (click)="menuToggle.emit()" class="flex items-center font-bold gap-1 hover:text-brand-accent whitespace-nowrap">
+    <i class="fas fa-bars"></i> {{ t('nav.all') }}
+  </button>
+  <a routerLink="/seller" class="hover:text-brand-accent whitespace-nowrap font-semibold text-brand-accent border border-brand-accent px-2 rounded hover:bg-brand-accent hover:text-brand-DEFAULT transition">{{ t('nav.sellOnDanebcys') }}</a>
+  <a routerLink="/search" [queryParams]="{ sort: 'views' }" class="hover:text-brand-accent whitespace-nowrap">{{ t('nav.bestSellers') }}</a>
+  <a routerLink="/search" [queryParams]="{ sort: 'date_desc' }" class="hover:text-brand-accent whitespace-nowrap">{{ t('nav.trends') }}</a>
+  <a routerLink="/search" [queryParams]="{ flash: 'true' }" class="hover:text-brand-accent whitespace-nowrap">{{ t('nav.flashSales') }}</a>
+  @for (category of categories(); track category.id) {
+    <a routerLink="/search" [queryParams]="{ categoryId: category.id }" class="hover:text-brand-accent whitespace-nowrap">{{ category.name }}</a>
+  }
+</div>
+
+<aside
+  class="fixed top-0 left-0 h-full w-80 bg-white dark:bg-gray-900 shadow-2xl transition-transform duration-300 z-50 overflow-y-auto"
+  [class.-translate-x-full]="!isSidebarOpen"
+  [class.translate-x-0]="isSidebarOpen"
+>
+  <div class="bg-brand-light text-white p-4 flex justify-between items-center">
+    <div class="font-bold text-lg"><i class="fas fa-user-circle mr-2"></i>
+      @if (authService.isAuthenticated()) {
+        {{ t('header.hello') }}, {{ authService.getDisplayName() }}
+      } @else {
+        <div class="flex flex-col gap-1">
+          <a routerLink="/login-client" (click)="menuToggle.emit()" class="hover:underline">{{ t('nav.helloSignIn') }}</a>
+          <a routerLink="/login-vendeur" (click)="menuToggle.emit()" class="hover:underline text-brand-accent">{{ t('nav.sellerSignIn') }}</a>
+        </div>
+      }
+    </div>
+    <button (click)="menuToggle.emit()" class="text-white text-xl"><i class="fas fa-times"></i></button>
+  </div>
+
+  <div class="p-4 space-y-6">
+    <div>
+      <h3 class="font-bold text-lg mb-3 text-gray-800 dark:text-white">{{ t('nav.sidebar.trends') }}</h3>
+      <ul class="space-y-3 text-gray-600 dark:text-gray-300">
+        <li class="flex justify-between cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 p-2 rounded">
+          <a routerLink="/search" [queryParams]="{ sort: 'views' }" (click)="menuToggle.emit()">{{ t('nav.sidebar.bestSellers') }}</a>
+          <i class="fas fa-chevron-right text-xs mt-1"></i>
+        </li>
+        <li class="flex justify-between cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 p-2 rounded">
+          <a routerLink="/search" [queryParams]="{ sort: 'date_desc' }" (click)="menuToggle.emit()">{{ t('nav.sidebar.newArrivals') }}</a>
+          <i class="fas fa-chevron-right text-xs mt-1"></i>
+        </li>
+        <li class="flex justify-between cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 p-2 rounded">
+          <a routerLink="/search" [queryParams]="{ flash: 'true' }" (click)="menuToggle.emit()">{{ t('nav.flashSales') }}</a>
+          <i class="fas fa-chevron-right text-xs mt-1"></i>
+        </li>
+        <li class="flex justify-between cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 p-2 rounded">
+          <a routerLink="/search" (click)="menuToggle.emit()">{{ t('nav.sidebar.momentProducts') }}</a>
+          <i class="fas fa-chevron-right text-xs mt-1"></i>
+        </li>
+      </ul>
+    </div>
+    <hr class="dark:border-gray-700">
+    <div>
+      <h3 class="font-bold text-lg mb-3 text-gray-800 dark:text-white">{{ t('nav.sidebar.byCategory') }}</h3>
+      <ul class="space-y-3 text-gray-600 dark:text-gray-300">
+        @for (category of categories().slice(0, 4); track category.id) {
+          <li class="hover:text-brand-accent cursor-pointer">
+            <a routerLink="/search" [queryParams]="{ categoryId: category.id }" (click)="menuToggle.emit()">{{ category.name }}</a>
+          </li>
+        }
+      </ul>
+    </div>
+    <hr class="dark:border-gray-700">
+    <div class="bg-gray-100 dark:bg-gray-800 p-3 rounded text-center text-xs">
+      <p class="mb-2">{{ t('nav.iphone17Ad') }}</p>
+      <a href="https://www.apple.com/fr/shop/buy-iphone" target="_blank" rel="noreferrer" class="block h-24 bg-gray-300 dark:bg-gray-700 rounded sponsor-img-wrapper">
+        <img
+          src="https://www.apple.com/v/iphone/home/bx/images/meta/iphone__kqge21l9n26q_og.png"
+          alt="iPhone 17"
+          class="sponsor-img"
+          onerror="this.onerror=null;this.src='https://images.pexels.com/photos/1275229/pexels-photo-1275229.jpeg?auto=compress&cs=tinysrgb&w=1200';"
+        />
+      </a>
+      <a href="https://www.apple.com/fr/shop/buy-iphone" target="_blank" rel="noreferrer" class="inline-block mt-2 text-blue-600 hover:underline">{{ t('nav.iphone17Cta') }}</a>
+    </div>
+  </div>
+</aside>

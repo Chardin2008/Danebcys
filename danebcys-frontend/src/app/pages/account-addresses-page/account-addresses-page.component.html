@@ -1,0 +1,74 @@
+<main class="max-w-[1100px] mx-auto p-4 min-h-screen">
+  <div class="flex items-center gap-4 mb-6">
+    <a routerLink="/account" class="text-blue-600 hover:underline">← {{ t('account.title') }}</a>
+    <h1 class="text-2xl font-bold">{{ t('account.cards.addresses.title') }}</h1>
+  </div>
+
+  @if (error()) {
+    <div class="mb-4 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <p class="text-sm text-gray-500">{{ t('common.loading') }}</p>
+  } @else {
+    @if (showForm()) {
+      <div class="mb-6 rounded-lg border p-4 bg-white dark:bg-gray-800">
+        <h2 class="font-semibold mb-3">Nouvelle adresse</h2>
+        <form (ngSubmit)="submitAdd()" class="space-y-3">
+          <label class="block text-sm">
+            Libellé (optionnel)
+            <input type="text" [(ngModel)]="label" name="label" class="w-full border rounded px-3 py-2 mt-1" placeholder="Ex: Domicile" />
+          </label>
+          <label class="block text-sm">
+            Rue *
+            <input type="text" [(ngModel)]="street" name="street" required class="w-full border rounded px-3 py-2 mt-1" />
+          </label>
+          <label class="block text-sm">
+            Ville *
+            <input type="text" [(ngModel)]="city" name="city" required class="w-full border rounded px-3 py-2 mt-1" />
+          </label>
+          <label class="block text-sm">
+            Code postal *
+            <input type="text" [(ngModel)]="zipCode" name="zipCode" required class="w-full border rounded px-3 py-2 mt-1" />
+          </label>
+          <label class="block text-sm">
+            Pays *
+            <input type="text" [(ngModel)]="country" name="country" required class="w-full border rounded px-3 py-2 mt-1" />
+          </label>
+          <div class="flex gap-2">
+            <button type="submit" class="px-4 py-2 bg-brand-accent text-brand-DEFAULT font-bold rounded">Ajouter</button>
+            <button type="button" (click)="cancelForm()" class="px-4 py-2 border rounded">Annuler</button>
+          </div>
+        </form>
+      </div>
+    } @else {
+      <button (click)="openForm()" class="mb-4 px-4 py-2 bg-brand-accent text-brand-DEFAULT font-bold rounded">Ajouter une adresse</button>
+    }
+
+    @if (addresses().length === 0) {
+      <p class="text-sm text-gray-500">Aucune adresse enregistrée.</p>
+    } @else {
+      <div class="space-y-3">
+        @for (addr of addresses(); track addr.id) {
+          <article class="rounded-lg border p-4 bg-white dark:bg-gray-800 flex justify-between items-start gap-4">
+            <div>
+              @if (addr.label) {
+                <div class="font-semibold">{{ addr.label }}</div>
+              }
+              <div>{{ addr.street }}, {{ addr.zipCode }} {{ addr.city }}, {{ addr.country }}</div>
+              @if (addr.isDefault) {
+                <span class="text-xs text-green-600 font-semibold">Par défaut</span>
+              }
+            </div>
+            <div class="flex gap-2">
+              @if (!addr.isDefault) {
+                <button (click)="setDefault(addr)" class="px-2 py-1 text-xs border rounded hover:bg-gray-100">Définir par défaut</button>
+              }
+              <button (click)="deleteAddress(addr)" class="px-2 py-1 text-xs text-red-600 border border-red-500 rounded hover:bg-red-50">Supprimer</button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  }
+</main>

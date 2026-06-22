@@ -1,0 +1,94 @@
+<main class="max-w-[1200px] mx-auto p-4 min-h-screen">
+  <div class="mb-6 flex items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold">{{ t('seller.flashSales.title') }}</h1>
+      <p class="text-sm text-gray-600 dark:text-gray-300">
+        {{ t('seller.flashSales.subtitle') }}
+      </p>
+    </div>
+    <div class="flex gap-2">
+      <a routerLink="/seller/dashboard" class="text-sm underline">{{ t('seller.flashSales.dashboard') }}</a>
+      <a routerLink="/seller/ads" class="text-sm underline">{{ t('seller.flashSales.ads') }}</a>
+    </div>
+  </div>
+
+  @if (message()) {
+    <div class="mb-4 bg-green-50 border border-green-200 text-green-700 rounded-lg p-3">{{ message() }}</div>
+  }
+  @if (error()) {
+    <div class="mb-4 bg-red-50 border border-red-200 text-red-700 rounded-lg p-3">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="text-sm text-gray-500">{{ t('common.loading') }}</div>
+  } @else if (products().length === 0) {
+    <div class="bg-white dark:bg-gray-800 rounded-lg border p-8 text-center">
+      <p class="text-gray-600 dark:text-gray-400 mb-4">{{ t('seller.flashSales.noProducts') }}</p>
+      <a routerLink="/seller/ads" class="inline-block bg-brand-accent text-brand-DEFAULT px-6 py-2 rounded font-bold">
+        {{ t('seller.flashSales.createAd') }}
+      </a>
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      @for (product of products(); track product.productId) {
+        <article class="bg-white dark:bg-gray-800 rounded-lg border overflow-hidden">
+          <img [src]="getProductImage(product)" [alt]="product.title" class="h-40 w-full object-cover" />
+          <div class="p-4 space-y-3">
+            <h2 class="font-semibold line-clamp-2">{{ product.title }}</h2>
+            <div class="text-sm">
+              <span class="font-bold">{{ product.price | currency: 'EUR' }}</span>
+              @if (product.isFlashSale) {
+                <span class="text-red-600 ml-2">Flash -{{ product.flashSaleDiscountPercent }}%</span>
+              }
+            </div>
+
+            <label class="block text-xs">
+              {{ t('seller.flashSales.duration') }}
+              <select
+                [value]="getDuration(product.productId)"
+                (change)="setDuration(product.productId, +$any($event.target).value)"
+                class="w-full border rounded px-2 py-1 text-sm mt-1"
+              >
+                @for (opt of durationOptions; track opt.value) {
+                  <option [value]="opt.value">{{ opt.label }}</option>
+                }
+              </select>
+            </label>
+
+            <label class="block text-xs">
+              {{ t('seller.flashSales.reduction') }} (%)
+              <input
+                type="number"
+                min="1"
+                max="90"
+                [value]="getDiscount(product.productId)"
+                (input)="setDiscount(product.productId, +$any($event.target).value)"
+                class="w-20 border rounded px-2 py-1 text-sm mt-1"
+              />
+            </label>
+
+            <div class="pt-2">
+              @if (product.isFlashSale) {
+                <button
+                  (click)="disableFlash(product)"
+                  [disabled]="processingId() === product.productId"
+                  class="w-full border px-3 py-2 rounded text-sm hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50"
+                >
+                  {{ processingId() === product.productId ? t('common.loading') : t('seller.flashSales.disable') }}
+                </button>
+              } @else {
+                <button
+                  (click)="enableFlash(product)"
+                  [disabled]="processingId() === product.productId"
+                  class="w-full bg-amber-500 text-white px-3 py-2 rounded text-sm font-semibold hover:bg-amber-600 disabled:opacity-50"
+                >
+                  {{ processingId() === product.productId ? t('common.loading') : t('seller.flashSales.activate') }}
+                </button>
+              }
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</main>

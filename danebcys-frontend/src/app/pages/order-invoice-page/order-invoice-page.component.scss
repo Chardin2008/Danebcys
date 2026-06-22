@@ -1,0 +1,23 @@
+:host {
+  display: block;
+}
+
+@media print {
+  @page {
+    size: auto;
+    margin: 0;
+  }
+
+  :host {
+    .bg-brand-accent,
+    button,
+    a[routerLink] {
+      display: none !important;
+    }
+
+    /* Masquer l'URL affichée après les liens par le navigateur */
+    a[href]::after {
+      content: none !important;
+    }
+  }
+}

@@ -1,0 +1,44 @@
+# Secrets locaux : copies des .env dans Secrets-Danebcys/ (structure et README peuvent être versionnés)
+Secrets-Danebcys/**/.env
+Secrets-Danebcys/**/.env.docker
+Secrets-Danebcys/**/.env.local
+Secrets-Danebcys/**/.env.*
+# Variante casse minuscule (anciens clones / Linux sensible à la casse)
+secrets-danebcys/**/.env
+secrets-danebcys/**/.env.docker
+secrets-danebcys/**/.env.local
+secrets-danebcys/**/.env.*
+
+# ---------------------------------------------------------------------------
+# Fichiers d'environnement avec secrets — ne jamais commiter (racine + sous-dossiers suivis)
+# Les fichiers *.example restent versionnés comme modèles.
+# ---------------------------------------------------------------------------
+.env
+.env.docker
+.env.local
+.env.*.local
+.env.*
+!.env.example
+!.env.docker.example
+!.env.*.example
+
+# ---------------------------------------------------------------------------
+# Hub DANEBCYS — orchestration Docker, docs, scripts.
+# Chaque microservice a son propre dépôt Git (clone local à côté du hub).
+# Communication-service → https://github.com/angoularaphael/communication-interne
+# ---------------------------------------------------------------------------
+Assistance-service/
+Auth-service/
+Orders-service/
+pepper-primary/
+Products-service/
+Users-service/
+frontend/
+# Services supprimés (fusionnés) — ne plus cloner
+Favorites-service/
+Messaging-service/
+Notifications-service/
+Search-service/
+Subscriptions-service/
+pepper-service/
+Communication-service/

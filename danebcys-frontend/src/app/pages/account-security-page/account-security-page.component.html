@@ -1,0 +1,94 @@
+<main class="max-w-[1100px] mx-auto p-4 min-h-screen">
+  <div class="flex items-center gap-4 mb-6">
+    <a routerLink="/account" class="text-blue-600 hover:underline">← {{ t('account.title') }}</a>
+    <h1 class="text-2xl font-bold">{{ t('account.cards.security.title') }}</h1>
+  </div>
+
+  @if (error()) {
+    <div class="mb-4 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">{{ error() }}</div>
+  }
+  @if (success()) {
+    <div class="mb-4 rounded border border-green-200 bg-green-50 p-3 text-sm text-green-700">{{ success() }}</div>
+  }
+
+  @if (premiumSubscription() || sellerSubscription()) {
+    <section class="rounded-lg border border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-800 p-4 mb-6">
+      <h2 class="font-semibold mb-3 text-green-800 dark:text-green-200">Votre formule</h2>
+      @if (premiumSubscription()) {
+        <div class="text-sm text-green-700 dark:text-green-300 mb-2">
+          <strong>{{ premiumSubscription()!.planLabel }}</strong> — du
+          {{ premiumSubscription()!.startDate ? (premiumSubscription()!.startDate | date: 'mediumDate') : 'N/A' }}
+          au {{ premiumSubscription()!.endDate ? (premiumSubscription()!.endDate | date: 'mediumDate') : 'N/A' }}
+        </div>
+      }
+      @if (sellerSubscription()) {
+        <div class="text-sm text-green-700 dark:text-green-300">
+          <strong>{{ sellerSubscription()!.planLabel }}</strong> — du
+          {{ sellerSubscription()!.startDate ? (sellerSubscription()!.startDate | date: 'mediumDate') : 'N/A' }}
+          au {{ sellerSubscription()!.endDate ? (sellerSubscription()!.endDate | date: 'mediumDate') : 'N/A' }}
+        </div>
+      }
+    </section>
+  }
+
+  <section class="rounded-lg border p-4 mb-6 bg-white dark:bg-gray-800">
+    <h2 class="font-semibold mb-3">Modifier vos informations</h2>
+    <form (ngSubmit)="saveProfile()" class="space-y-3 max-w-md">
+      <label class="block text-sm">
+        Nom d'utilisateur
+        <input type="text" [(ngModel)]="username" name="username" class="w-full border rounded px-3 py-2 mt-1" />
+      </label>
+      <label class="block text-sm">
+        Prénom
+        <input type="text" [(ngModel)]="firstName" name="firstName" class="w-full border rounded px-3 py-2 mt-1" />
+      </label>
+      <label class="block text-sm">
+        Nom
+        <input type="text" [(ngModel)]="lastName" name="lastName" class="w-full border rounded px-3 py-2 mt-1" />
+      </label>
+      <label class="block text-sm">
+        Téléphone
+        <input type="text" [(ngModel)]="phone" name="phone" class="w-full border rounded px-3 py-2 mt-1" />
+      </label>
+      <label class="block text-sm">
+        Pays
+        <input type="text" [(ngModel)]="country" name="country" class="w-full border rounded px-3 py-2 mt-1" />
+      </label>
+      <button [disabled]="loading()" type="submit" class="px-4 py-2 bg-brand-accent text-brand-DEFAULT font-bold rounded">Enregistrer</button>
+    </form>
+  </section>
+
+  <section class="rounded-lg border p-4 mb-6 bg-white dark:bg-gray-800">
+    <h2 class="font-semibold mb-3">Changer le mot de passe</h2>
+    <form (ngSubmit)="changePassword()" class="space-y-3 max-w-md">
+      <label class="block text-sm">
+        Mot de passe actuel
+        <input type="password" [(ngModel)]="currentPassword" name="currentPassword" class="w-full border rounded px-3 py-2 mt-1" required />
+      </label>
+      <label class="block text-sm">
+        Nouveau mot de passe
+        <input type="password" [(ngModel)]="newPassword" name="newPassword" class="w-full border rounded px-3 py-2 mt-1" required minlength="8" />
+      </label>
+      <label class="block text-sm">
+        Confirmer le nouveau mot de passe
+        <input type="password" [(ngModel)]="confirmPassword" name="confirmPassword" class="w-full border rounded px-3 py-2 mt-1" required />
+      </label>
+      <button [disabled]="loadingPassword()" type="submit" class="px-4 py-2 bg-brand-accent text-brand-DEFAULT font-bold rounded">Modifier le mot de passe</button>
+    </form>
+    <p class="text-sm text-gray-500 mt-2">
+      <a routerLink="/forgot-password" class="text-blue-600 hover:underline">{{ t('auth.forgot.title') }}</a>
+    </p>
+  </section>
+
+  <section class="rounded-lg border p-4 mb-6 bg-white dark:bg-gray-800">
+    <h2 class="font-semibold mb-3">Fermer toutes les sessions</h2>
+    <p class="text-sm text-gray-500 mb-2">Fermez toutes les sessions sur les autres appareils. Vous resterez connecté sur cet appareil.</p>
+    <button (click)="revokeOtherSessions()" [disabled]="loadingRevoke()" class="px-4 py-2 bg-brand-accent text-brand-DEFAULT font-bold rounded">Fermer les autres sessions</button>
+  </section>
+
+  <section class="rounded-lg border border-red-200 p-4 bg-red-50 dark:bg-red-900/20">
+    <h2 class="font-semibold mb-3 text-red-700">Supprimer le compte</h2>
+    <p class="text-sm text-gray-600 mb-3">Cette action est irréversible. Toutes vos données seront supprimées.</p>
+    <button (click)="deleteAccount()" [disabled]="loading()" class="px-4 py-2 bg-red-600 text-white font-bold rounded hover:bg-red-700">Supprimer mon compte</button>
+  </section>
+</main>

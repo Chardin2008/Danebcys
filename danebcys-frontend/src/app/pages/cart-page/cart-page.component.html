@@ -1,0 +1,161 @@
+<main class="max-w-[1000px] mx-auto p-4 min-h-screen">
+  <h1 class="text-2xl font-bold mb-4">{{ t('cart.title') }}</h1>
+
+  @if (checkoutStep() === 0) {
+    @if (checkoutInfo()) {
+      <div class="mb-4 rounded border border-blue-200 bg-blue-50 p-3 text-sm text-blue-700">{{ checkoutInfo() }}</div>
+    }
+
+    @if (cartService.items().length === 0) {
+      <p class="text-sm text-gray-500">{{ t('cart.empty') }}</p>
+    } @else {
+      <div class="space-y-3">
+        @for (item of cartService.items(); track item.id) {
+          <article class="p-3 rounded border border-gray-200 bg-white dark:bg-gray-800">
+            <div class="font-semibold">{{ item.name }}</div>
+            <div class="text-sm text-gray-500">{{ item.price | currency: 'EUR' }}</div>
+            @if (item.stock !== undefined && item.stock !== null && item.stock < 5 && item.stock > 0) {
+              <div class="mt-1 text-sm text-amber-600 dark:text-amber-400">
+                <i class="fas fa-exclamation-triangle mr-1"></i>
+                Stock faible : {{ item.stock }} article(s) restant(s)
+              </div>
+            }
+            @if (item.stock === 0) {
+              <div class="mt-1 text-sm text-red-600 dark:text-red-400">
+                <i class="fas fa-times-circle mr-1"></i>
+                Rupture de stock — supprimez cet article
+              </div>
+            }
+            <div class="mt-2 flex items-center gap-2">
+              <button (click)="decrease(item)" class="px-2 py-1 border rounded">-</button>
+              <span>{{ item.quantity }}</span>
+              <button (click)="increase(item)" class="px-2 py-1 border rounded">+</button>
+              <button (click)="remove(item)" class="ml-auto text-red-600 text-sm">{{ t('cart.remove') }}</button>
+            </div>
+          </article>
+        }
+      </div>
+
+      <div class="mt-6 p-4 rounded border border-gray-200 bg-white dark:bg-gray-800">
+        <div class="flex justify-between font-bold">
+          <span>{{ t('cart.total') }}</span>
+          <span>{{ cartService.total() | currency: 'EUR' }}</span>
+        </div>
+        <button (click)="startPayment()" class="mt-3 w-full bg-brand-accent text-brand-DEFAULT font-bold py-2 rounded">
+          {{ t('cart.checkout') }}
+        </button>
+      </div>
+    }
+  }
+
+  @if (checkoutStep() === 1) {
+    <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 p-6">
+      <h2 class="text-xl font-bold mb-4">{{ t('cart.choosePayment') }}</h2>
+      <div class="space-y-3">
+        <button
+          (click)="goToCardForm()"
+          class="w-full flex items-center gap-3 p-4 border-2 border-gray-200 rounded-lg hover:border-brand-accent transition text-left"
+        >
+          <i class="fab fa-cc-visa text-2xl text-blue-600"></i>
+          <i class="fab fa-cc-mastercard text-2xl text-red-600"></i>
+          <span class="font-semibold">{{ t('cart.creditCard') }}</span>
+        </button>
+      </div>
+      <button (click)="backToCart()" class="mt-4 text-sm text-gray-600 hover:underline">{{ t('cart.backToCart') }}</button>
+    </div>
+  }
+
+  @if (checkoutStep() === 2) {
+    <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 p-6">
+      <h2 class="text-xl font-bold mb-4">{{ t('cart.cardInfo') }}</h2>
+
+      @if (checkoutError()) {
+        <div class="mb-4 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">{{ checkoutError() }}</div>
+      }
+
+      <form (ngSubmit)="submitPayment()" class="space-y-4">
+        <label class="block">
+          <span class="text-sm font-medium">{{ t('cart.cardHolder') }}</span>
+          <input
+            type="text"
+            [(ngModel)]="card.holderName"
+            name="holderName"
+            placeholder="Jean Dupont"
+            class="w-full border rounded px-3 py-2 mt-1 text-gray-900"
+          />
+        </label>
+        <label class="block">
+          <span class="text-sm font-medium">{{ t('cart.cardNumber') }}</span>
+          <input
+            type="text"
+            [(ngModel)]="card.cardNumber"
+            name="cardNumber"
+            placeholder="1234 5678 9012 3456"
+            maxlength="19"
+            (input)="onCardNumberInput($event)"
+            inputmode="numeric"
+            autocomplete="cc-number"
+            class="w-full border rounded px-3 py-2 mt-1 text-gray-900"
+          />
+        </label>
+        <div class="grid grid-cols-2 gap-4">
+          <label class="block">
+            <span class="text-sm font-medium">{{ t('cart.expiryMonth') }}</span>
+            <select [(ngModel)]="card.expiryMonth" name="expiryMonth" class="w-full border rounded px-3 py-2 mt-1 text-gray-900">
+              <option value="">--</option>
+              @for (m of [1,2,3,4,5,6,7,8,9,10,11,12]; track m) {
+                <option [value]="m.toString().padStart(2,'0')">{{ m.toString().padStart(2,'0') }}</option>
+              }
+            </select>
+          </label>
+          <label class="block">
+            <span class="text-sm font-medium">{{ t('cart.expiryYear') }}</span>
+            <select [(ngModel)]="card.expiryYear" name="expiryYear" class="w-full border rounded px-3 py-2 mt-1 text-gray-900">
+              <option value="">--</option>
+              @for (y of years(); track y) {
+                <option [value]="y">{{ y }}</option>
+              }
+            </select>
+          </label>
+        </div>
+        <label class="block">
+          <span class="text-sm font-medium">CVV</span>
+          <input
+            type="password"
+            [(ngModel)]="card.cvv"
+            name="cvv"
+            placeholder="123"
+            maxlength="4"
+            (input)="onCvvInput($event)"
+            inputmode="numeric"
+            autocomplete="cc-csc"
+            class="w-full border rounded px-3 py-2 mt-1 text-gray-900 max-w-[100px]"
+          />
+          <span class="text-xs text-gray-500 ml-2">3 ou 4 chiffres au dos de la carte</span>
+        </label>
+        <div class="flex gap-3 mt-6">
+          <button type="button" (click)="backToCart()" class="px-4 py-2 border rounded">{{ t('cart.backToCart') }}</button>
+          <button type="submit" [disabled]="submitting()" class="flex-1 bg-brand-accent text-brand-DEFAULT font-bold py-2 rounded disabled:opacity-50">
+            {{ submitting() ? t('cart.processing') : t('cart.next') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  @if (checkoutStep() === 3) {
+    <div class="bg-white dark:bg-gray-800 rounded-lg border border-green-200 bg-green-50 dark:bg-green-900/20 p-8 text-center">
+      <div class="text-6xl text-green-500 mb-4"><i class="fas fa-check-circle"></i></div>
+      <h2 class="text-2xl font-bold text-green-800 dark:text-green-200 mb-2">{{ t('cart.paymentDone') }}</h2>
+      <p class="text-gray-700 dark:text-gray-300 mb-4">
+        {{ t('cart.waitAdmin') }}
+      </p>
+      <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">
+        {{ t('cart.invoiceInfo') }}
+      </p>
+      <button (click)="goToOrders()" class="bg-brand-accent text-brand-DEFAULT font-bold px-6 py-2 rounded">
+        {{ t('cart.viewOrders') }}
+      </button>
+    </div>
+  }
+</main>

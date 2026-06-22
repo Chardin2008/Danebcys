@@ -1,0 +1,59 @@
+<main class="max-w-[1100px] mx-auto p-4 min-h-screen">
+  <h1 class="text-3xl font-bold mb-2">Dashboard Assistance</h1>
+  <p class="text-sm text-gray-500 mb-6">Gestion des tickets et support client.</p>
+
+  @if (error()) {
+    <div class="mb-4 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">{{ error() }}</div>
+  }
+
+  <section class="rounded-lg border p-4 mb-6 bg-white dark:bg-gray-800">
+    <h2 class="font-semibold mb-3">Tickets</h2>
+    @if (loading()) {
+      <p class="text-sm text-gray-500">Chargement...</p>
+    } @else if (tickets().length === 0) {
+      <p class="text-sm text-gray-500">Aucun ticket.</p>
+    } @else {
+      <div class="space-y-2">
+        @for (ticket of tickets(); track ticket.ticket_id) {
+          <article class="rounded border p-3 text-sm flex items-center justify-between gap-4">
+            <div>
+              <div class="font-semibold">{{ ticket.ticket_id }}</div>
+              <div class="text-gray-500">{{ ticket.subject }}</div>
+              <div class="text-xs text-gray-400 mt-1">{{ ticket.updated_at | date: 'short' }}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="uppercase text-xs font-semibold px-2 py-0.5 rounded" [class.bg-amber-100]="ticket.status === 'open'" [class.bg-blue-100]="ticket.status === 'in_progress'" [class.bg-green-100]="ticket.status === 'resolved' || ticket.status === 'closed'">{{ ticket.status }}</span>
+              <select
+                [value]="ticket.status"
+                (change)="updateStatus(ticket, $any($event.target).value)"
+                [disabled]="processingTicketId() === ticket.ticket_id"
+                class="border rounded px-2 py-1 text-xs"
+              >
+                <option value="open">open</option>
+                <option value="in_progress">in_progress</option>
+                <option value="resolved">resolved</option>
+                <option value="closed">closed</option>
+              </select>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="rounded-lg border p-4 bg-white dark:bg-gray-800">
+    <h2 class="font-semibold mb-3">Logs récents</h2>
+    @if (logs().length === 0) {
+      <p class="text-sm text-gray-500">Aucun log.</p>
+    } @else {
+      <div class="space-y-2">
+        @for (log of logs(); track log._id) {
+          <div class="rounded border p-2 text-xs">
+            <p>{{ log.action || '' }} {{ log.details || '-' }}</p>
+            <p class="text-gray-500 mt-1">{{ log.timestamp | date: 'short' }}</p>
+          </div>
+        }
+      </div>
+    }
+  </section>
+</main>

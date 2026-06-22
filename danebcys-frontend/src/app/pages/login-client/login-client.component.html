@@ -1,0 +1,31 @@
+<main class="min-h-screen flex items-center justify-center p-4">
+  <form class="w-full max-w-md bg-white dark:bg-gray-800 rounded-xl shadow p-6 space-y-4" (ngSubmit)="submit()">
+    <h1 class="text-2xl font-bold">{{ t('auth.login.title') }}</h1>
+
+    @if (error()) {
+      <p class="text-sm text-red-600">{{ error() }}</p>
+    }
+
+    <label class="block text-sm">
+      {{ t('auth.login.email') }}
+      <input type="email" [(ngModel)]="email" name="email" required class="w-full border rounded px-3 py-2 mt-1 text-gray-900" />
+    </label>
+
+    <label class="block text-sm">
+      {{ t('auth.login.password') }}
+      <input type="password" [(ngModel)]="password" name="password" required class="w-full border rounded px-3 py-2 mt-1 text-gray-900" />
+    </label>
+    <a routerLink="/forgot-password" class="text-xs text-blue-600 hover:underline block">{{ t('auth.forgot.title') }}</a>
+
+    <button [disabled]="loading()" class="w-full bg-brand-accent text-brand-DEFAULT font-bold py-2 rounded hover:opacity-90 hover:scale-[1.02] transition">
+      {{ t('auth.login.submit') }}
+    </button>
+
+    <a routerLink="/signup-client" [queryParams]="redirectAfterAuth ? { redirect: redirectAfterAuth } : null" class="text-sm text-blue-600 hover:underline block text-center">
+      {{ t('auth.login.noAccount') }}
+    </a>
+    <a routerLink="/login-vendeur" class="text-xs text-gray-500 hover:underline block text-center">
+      {{ t('auth.loginSeller.title') }}
+    </a>
+  </form>
+</main>

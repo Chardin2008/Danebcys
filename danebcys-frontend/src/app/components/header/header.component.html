@@ -1,0 +1,126 @@
+<header class="bg-brand-light text-white sticky top-0 z-50 shadow-lg">
+  <div class="bg-brand-DEFAULT text-xs py-1 px-4 hidden md:flex justify-between items-center border-b border-gray-700">
+    <div class="flex space-x-4">
+      <span class="cursor-pointer hover:underline">{{ t('header.delivery') }}</span>
+    </div>
+    <div class="flex space-x-4">
+      <select
+        class="bg-transparent border-none focus:ring-0 cursor-pointer text-gray-300 hover:text-white"
+        [ngModel]="i18n.language()"
+        (ngModelChange)="changeLanguage($event)"
+      >
+        <option class="text-black" value="fr">{{ t('header.language.fr') }}</option>
+        <option class="text-black" value="en">{{ t('header.language.en') }}</option>
+      </select>
+      <button (click)="themeToggle.emit()" class="hover:text-brand-accent transition">
+        <i class="fas" [class.fa-moon]="!isDarkMode" [class.fa-sun]="isDarkMode"></i> {{ t('header.mode') }}
+      </button>
+    </div>
+  </div>
+
+  <div class="container mx-auto px-4 py-3 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 md:gap-4">
+      <button (click)="menuToggle.emit()" class="text-2xl md:hidden focus:outline-none">
+        <i class="fas fa-bars"></i>
+      </button>
+      <a routerLink="/" class="flex items-center gap-2 md:gap-3 text-2xl font-bold tracking-tighter text-white">
+        <img src="images/logo_danebcys.png" alt="Logo DANEBCYS" class="h-8 md:h-10 w-auto">
+        <span>DANEBCYS <span class="text-brand-accent text-sm md:text-base">Market</span></span>
+      </a>
+    </div>
+
+    <div class="flex-1 max-w-3xl hidden md:flex relative group">
+      <div class="flex w-full bg-white rounded overflow-hidden shadow-sm focus-within:ring-2 focus-within:ring-brand-accent">
+        <select
+          class="bg-gray-100 text-gray-700 text-sm px-2 py-2 border-r border-gray-300 focus:outline-none"
+          [(ngModel)]="selectedCategoryId"
+        >
+          <option value="">{{ t('header.search.allCategories') }}</option>
+          @for (category of flattenCategories(); track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+        </select>
+        <input
+          type="text"
+          class="flex-1 px-4 py-2 text-gray-900 focus:outline-none"
+          [placeholder]="t('header.search.placeholder')"
+          [(ngModel)]="query"
+          (input)="onSearchInput()"
+          (keyup.enter)="search()"
+        >
+        <button class="bg-brand-accent hover:bg-yellow-500 text-brand-DEFAULT px-5 font-bold transition" (click)="search()">
+          <i class="fas fa-search"></i>
+        </button>
+      </div>
+      @if (suggestions().length > 0) {
+        <div class="absolute top-full left-0 right-0 mt-1 bg-white text-gray-900 rounded shadow-lg border border-gray-200 z-50">
+          @for (suggestion of suggestions(); track suggestion.productId) {
+            <button class="w-full text-left px-3 py-2 hover:bg-gray-100 text-sm" (click)="selectSuggestion(suggestion)">
+              {{ suggestion.title }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="flex items-center gap-6 text-sm">
+      <button class="md:hidden text-xl"><i class="fas fa-search"></i></button>
+
+      <div class="hidden md:block relative cursor-pointer" (click)="toggleAccountMenu($event)">
+        @if (authService.isAuthenticated()) {
+          <div class="text-xs text-gray-300">{{ t('header.hello') }}</div>
+          <div class="font-bold flex items-center">{{ authService.getDisplayName() }} <i class="fas fa-caret-down ml-1"></i></div>
+        } @else {
+          <div class="text-xs text-gray-300">{{ t('header.hello') }}</div>
+          <div class="font-bold flex items-center">{{ t('header.accountAndLists') }} <i class="fas fa-caret-down ml-1"></i></div>
+        }
+
+        <div class="absolute right-0 top-full mt-2 w-64 bg-white dark:bg-gray-800 text-black dark:text-white rounded shadow-xl p-4 z-50 border border-gray-200 dark:border-gray-700" [class.hidden]="!accountMenuOpen()" (click)="$event.stopPropagation()">
+          @if (!authService.isAuthenticated()) {
+            <a routerLink="/login-client" class="w-full block text-center bg-brand-accent py-2 rounded font-bold shadow mb-2 text-brand-DEFAULT hover:opacity-90 hover:scale-[1.02] transition">{{ t('header.signIn') }}</a>
+            <a routerLink="/login-vendeur" class="w-full block text-center border border-brand-accent py-2 rounded font-bold mb-2 text-brand-accent hover:bg-brand-accent hover:text-brand-DEFAULT hover:opacity-90 hover:scale-[1.02] transition">{{ t('header.sellerSignIn') }}</a>
+            <div class="text-xs text-center">{{ t('header.newCustomer') }} <a routerLink="/signup-client" class="text-blue-600 hover:underline">{{ t('header.startHere') }}</a></div>
+          } @else {
+            <div class="text-xs text-center mb-2">{{ authService.user()?.email }}</div>
+            <button class="w-full bg-brand-accent py-2 rounded font-bold shadow mb-2 text-brand-DEFAULT hover:opacity-90 hover:scale-[1.02] transition" (click)="logout()">{{ t('header.logout') }}</button>
+          }
+          <hr class="my-3 border-gray-300 dark:border-gray-600">
+          <ul class="space-y-2">
+            <li><a routerLink="/account" class="hover:text-brand-accent">{{ t('header.account') }}</a></li>
+            <li><a routerLink="/orders" class="hover:text-brand-accent">{{ t('header.orders') }}</a></li>
+            @if (authService.user()?.role === 'vendeur') {
+              <li><a routerLink="/seller/dashboard" class="hover:text-brand-accent">Dashboard vendeur</a></li>
+            }
+            <li><a routerLink="/account/messaging" class="hover:text-brand-accent">Messagerie</a></li>
+            <li><a routerLink="/account/notifications" class="hover:text-brand-accent">Notifications</a></li>
+            @if (authService.user()?.role === 'admin') {
+              <li><a routerLink="/admin/dashboard" class="hover:text-brand-accent">Dashboard admin</a></li>
+              <li><a routerLink="/admin/users" class="hover:text-brand-accent">Utilisateurs</a></li>
+              <li><a routerLink="/admin/payments" class="hover:text-brand-accent">{{ t('admin.payments.menuLink') }}</a></li>
+              <li><a routerLink="/admin/subscriptions" class="hover:text-brand-accent">Demandes abonnements</a></li>
+              <li><a routerLink="/admin/categories" class="hover:text-brand-accent">Catégories</a></li>
+            }
+            @if (authService.user()?.role === 'assistance') {
+              <li><a routerLink="/assistance/dashboard" class="hover:text-brand-accent">Dashboard assistance</a></li>
+            }
+          </ul>
+        </div>
+      </div>
+
+      <div class="hidden lg:block cursor-pointer">
+        <div class="text-xs text-gray-300">{{ t('header.returns') }}</div>
+        @if (authService.isAuthenticated()) {
+          <a routerLink="/orders" class="font-bold">{{ t('header.orders') }}</a>
+        } @else {
+          <a [routerLink]="['/login-client']" [queryParams]="{ redirect: '/orders' }" class="font-bold">{{ t('header.orders') }}</a>
+        }
+      </div>
+
+      <a routerLink="/cart" class="flex items-center cursor-pointer relative">
+        <i class="fas fa-shopping-cart text-2xl"></i>
+        <span class="absolute -top-1 -right-2 bg-brand-accent text-brand-DEFAULT font-bold rounded-full h-5 w-5 flex items-center justify-center text-xs">{{ cartService.count() }}</span>
+        <span class="hidden font-bold ml-1 md:block">{{ t('header.cart') }}</span>
+      </a>
+    </div>
+  </div>
+</header>

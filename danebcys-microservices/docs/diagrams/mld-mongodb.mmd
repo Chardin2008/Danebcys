@@ -1,0 +1,52 @@
+%% MLD MongoDB DANEBCYS — collections principales
+%% Export : npx @mermaid-js/mermaid-cli -i mld-mongodb.mmd -o mld-mongodb.png
+
+flowchart TB
+  subgraph products_index["Collection products_index"]
+    PI1["product_id : string"]
+    PI2["title, description, price, stock"]
+    PI3["city, country, category_*, seller_*"]
+    PI4["images[], tags[], views_count, reviews_count"]
+    PI5["deleted, dates"]
+  end
+
+  subgraph messages["Collection messages"]
+    M1["_id ObjectId"]
+    M2["ad_id, thread_code"]
+    M3["sender_id, receiver_id"]
+    M4["content, is_read, deleted, created_at"]
+  end
+
+  subgraph favorites["Collection favorites"]
+    F1["user_id, ad_id"]
+    F2["created_at"]
+    F3["index unique user_id + ad_id"]
+  end
+
+  subgraph notifications["Collection notifications"]
+    N1["user_id, type, message"]
+    N2["is_read, deleted, created_at"]
+  end
+
+  subgraph tickets["Collection tickets"]
+    T1["ticket_id, user_id, subject, status"]
+    T2["messages[], deleted, dates"]
+  end
+
+  subgraph admin_logs["Collection admin_logs"]
+    L1["user_id, action, details"]
+    L2["service_name, timestamp"]
+  end
+
+  subgraph subscriptions["Collection subscriptions"]
+    S1["user_id, premium_level, status"]
+    S2["start_date, end_date, student_proof"]
+    S3["notified_2d, notified_1d, dates"]
+  end
+
+  PG["PostgreSQL products.id"] -.->|sync| PI1
+  AUTH["PostgreSQL users.id"] -.->|UUID refs| M3
+  AUTH -.-> F1
+  AUTH -.-> N1
+  AUTH -.-> T1
+  AUTH -.-> S1

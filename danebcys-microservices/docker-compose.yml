@@ -1,0 +1,306 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7.0-jammy
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+      start_period: 60s
+    restart: unless-stopped
+
+  pepper-primary:
+    build:
+      context: ./pepper-primary
+    environment:
+      PORT: 3098
+      NPM_CONFIG_STRICT_SSL: "false"
+      SERVICE_KEY: ${PEPPER_PRIMARY_SERVICE_KEY}
+      PEPPER_VALUE: ${PEPPER_PRIMARY_VALUE}
+    command: sh -c "npm install && npm start"
+    volumes:
+      - ./pepper-primary:/app
+      - /app/node_modules
+    ports:
+      - "3098:3098"
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3098/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1));"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
+  # pepper-service supprimé (2026-06) : double pepper retiré — pepper-primary seul suffit.
+  auth-service:
+    build:
+      context: ./Auth-service
+    environment:
+      PORT: 3001
+      NPM_CONFIG_STRICT_SSL: "false"
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DATABASE: auth_service
+      PG_USER: ${POSTGRES_USER}
+      PG_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
+      JWT_ACCESS_EXPIRES_IN: ${JWT_ACCESS_EXPIRES_IN}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN}
+      POW_SECRET: ${POW_SECRET}
+      POW_DIFFICULTY: ${POW_DIFFICULTY}
+      POW_EXPIRY_SECONDS: ${POW_EXPIRY_SECONDS}
+      INTER_SERVICE_KEY: ${INTER_SERVICE_KEY}
+      PEPPER_PRIMARY_URL: http://pepper-primary:3098
+      PEPPER_PRIMARY_KEY: ${PEPPER_PRIMARY_SERVICE_KEY}
+      EMAIL_USER: ${EMAIL_USER}
+      EMAIL_PASS: ${EMAIL_PASS}
+      ASSISTANCE_EMAIL: ${ASSISTANCE_EMAIL}
+      IP_LOG_SECRET: ${IP_LOG_SECRET}
+      USERS_SERVICE_URL: http://users-service:3002
+      # SEARCH_SERVICE_URL retiré : fusionné dans products-service (/api/v1/search).
+      PRODUCTS_SERVICE_URL: http://products-service:3004
+      ORDERS_SERVICE_URL: http://orders-service:3005
+      # Communication-service : héberge à la fois les routes /messages et /notifications.
+      MESSAGING_SERVICE_URL: http://communication-service:3006
+      NOTIFICATIONS_SERVICE_URL: http://communication-service:3006
+      ASSISTANCE_SERVICE_URL: http://assistance-service:3007
+      # SUBSCRIPTIONS_SERVICE_URL retiré : fusionné dans users-service.
+      # FAVORITES_SERVICE_URL retiré : fusionné dans users-service.
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      JSON_LIMIT: 15mb
+      PROXY_TIMEOUT_MS: 60000
+      RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS}
+      RATE_LIMIT_MAX_REQUESTS: ${RATE_LIMIT_MAX_REQUESTS}
+      AUTH_RATE_LIMIT_WINDOW_MS: 300000
+      AUTH_RATE_LIMIT_MAX_REQUESTS: 40
+      LOGIN_MAX_ATTEMPTS: ${LOGIN_MAX_ATTEMPTS:-5}
+      LOGIN_ATTEMPT_WINDOW_MS: ${LOGIN_ATTEMPT_WINDOW_MS:-900000}
+      LOGIN_IP_BLOCK_MS: ${LOGIN_IP_BLOCK_MS:-1800000}
+    command: sh -c "npm install && npm run dev"
+    volumes:
+      - ./Auth-service:/app
+      - /app/node_modules
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      pepper-primary:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3001/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1));"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  orders-service:
+    build:
+      context: ./Orders-service
+    environment:
+      PORT: 3005
+      NPM_CONFIG_STRICT_SSL: "false"
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DATABASE: danebcys
+      PG_USER: ${POSTGRES_USER}
+      PG_PASSWORD: ${POSTGRES_PASSWORD}
+      AUTH_SERVICE_URL: http://auth-service:3001
+      PRODUCTS_SERVICE_URL: http://products-service:3004
+      NOTIFICATIONS_SERVICE_URL: http://communication-service:3006
+      INTER_SERVICE_KEY: ${INTER_SERVICE_KEY}
+      EMAIL_USER: ${EMAIL_USER}
+      EMAIL_PASS: ${EMAIL_PASS}
+    command: sh -c "npm install && npm run db:init && npm run dev"
+    volumes:
+      - ./Orders-service:/app
+      - /app/node_modules
+    ports:
+      - "3005:3005"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3005/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1));"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # favorites-service supprimé : fusionné dans users-service (collection Mongo `favorites`).
+  # notifications-service supprimé : fusionné dans communication-service (messages + notifications + WS unifié).
+  # subscriptions-service supprimé : fusionné dans users-service (cycle de vie premium = état du compte).
+
+  users-service:
+    build:
+      context: ./Users-service
+    environment:
+      PORT: 3002
+      NPM_CONFIG_STRICT_SSL: "false"
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DATABASE: danebcys
+      PG_USER: ${POSTGRES_USER}
+      PG_PASSWORD: ${POSTGRES_PASSWORD}
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB_NAME: danebcys
+      AUTH_SERVICE_URL: http://auth-service:3001
+      NOTIFICATIONS_SERVICE_URL: http://communication-service:3006
+      INTER_SERVICE_KEY: ${INTER_SERVICE_KEY}
+      RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS}
+      RATE_LIMIT_MAX_REQUESTS: ${RATE_LIMIT_MAX_REQUESTS}
+    command: sh -c "npm install && npm run dev"
+    volumes:
+      - ./Users-service:/app
+      - /app/node_modules
+    ports:
+      - "3002:3002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3002/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1));"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # search-service supprimé : fusionné dans products-service (collection Mongo `products_index`).
+
+  products-service:
+    build:
+      context: ./Products-service
+    environment:
+      PORT: 3004
+      NPM_CONFIG_STRICT_SSL: "false"
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DATABASE: danebcys
+      PG_USER: ${POSTGRES_USER}
+      PG_PASSWORD: ${POSTGRES_PASSWORD}
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB_NAME: danebcys
+      AUTH_SERVICE_URL: http://auth-service:3001
+      USERS_SERVICE_URL: http://users-service:3002
+      ORDERS_SERVICE_URL: http://orders-service:3005
+      INTER_SERVICE_KEY: ${INTER_SERVICE_KEY}
+      JSON_LIMIT: 15mb
+      RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS}
+      RATE_LIMIT_MAX_REQUESTS: ${RATE_LIMIT_MAX_REQUESTS}
+    command: sh -c "npm install && npm run dev"
+    volumes:
+      - ./Products-service:/app
+      - /app/node_modules
+    ports:
+      - "3004:3004"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3004/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1));"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  communication-service:
+    build:
+      context: ./Communication-service
+    environment:
+      PORT: 3006
+      NPM_CONFIG_STRICT_SSL: "false"
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB_NAME: danebcys
+      AUTH_SERVICE_URL: http://auth-service:3001
+      PRODUCTS_SERVICE_URL: http://products-service:3004
+      INTER_SERVICE_KEY: ${INTER_SERVICE_KEY}
+      RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS}
+      RATE_LIMIT_MAX_REQUESTS: ${RATE_LIMIT_MAX_REQUESTS}
+    command: sh -c "npm install && npm run dev"
+    volumes:
+      - ./Communication-service:/app
+      - /app/node_modules
+    ports:
+      - "3006:3006"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+      products-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3006/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1));"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  assistance-service:
+    build:
+      context: ./Assistance-service
+    environment:
+      PORT: 3007
+      NPM_CONFIG_STRICT_SSL: "false"
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB_NAME: danebcys
+      AUTH_SERVICE_URL: http://auth-service:3001
+      INTER_SERVICE_KEY: ${INTER_SERVICE_KEY}
+      EMAIL_USER: ${EMAIL_USER}
+      EMAIL_PASS: ${EMAIL_PASS}
+      ASSISTANCE_EMAIL: ${ASSISTANCE_EMAIL}
+      RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS}
+      RATE_LIMIT_MAX_REQUESTS: ${RATE_LIMIT_MAX_REQUESTS}
+    command: sh -c "npm install && npm run dev"
+    volumes:
+      - ./Assistance-service:/app
+      - /app/node_modules
+    ports:
+      - "3007:3007"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3007/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1));"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  mongo_data:

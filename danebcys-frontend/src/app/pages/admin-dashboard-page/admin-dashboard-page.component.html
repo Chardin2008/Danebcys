@@ -1,0 +1,190 @@
+<main class="max-w-[1100px] mx-auto p-4 min-h-screen">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-3xl font-bold mb-2">Dashboard Admin</h1>
+      <p class="text-sm text-gray-500">Synthese des utilisateurs, paiements, abonnements et tickets.</p>
+    </div>
+    <div class="flex gap-3">
+        <a routerLink="/admin/users" class="text-sm text-blue-600 hover:underline font-semibold">Gestion utilisateurs</a>
+        <a routerLink="/admin/categories" class="text-sm text-blue-600 hover:underline font-semibold">Catégories</a>
+      </div>
+  </div>
+
+  @if (error()) {
+    <div class="mb-4 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">{{ error() }}</div>
+  }
+
+  <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
+    <article class="rounded-lg border p-3 bg-white dark:bg-gray-800">
+      <div class="text-xs text-gray-500">Utilisateurs</div>
+      <div class="text-2xl font-bold">{{ usersTotal() }}</div>
+    </article>
+    <article class="rounded-lg border p-3 bg-white dark:bg-gray-800">
+      <div class="text-xs text-gray-500">Vendeurs</div>
+      <div class="text-2xl font-bold">{{ sellersTotal() }}</div>
+    </article>
+    <article class="rounded-lg border p-3 bg-white dark:bg-gray-800">
+      <div class="text-xs text-gray-500">Admins</div>
+      <div class="text-2xl font-bold">{{ adminsTotal() }}</div>
+    </article>
+    <article class="rounded-lg border p-3 bg-white dark:bg-gray-800">
+      <div class="text-xs text-gray-500">Paiements en attente</div>
+      <div class="text-2xl font-bold">{{ pendingPayments().length }}</div>
+    </article>
+    <article class="rounded-lg border p-3 bg-white dark:bg-gray-800">
+      <div class="text-xs text-gray-500">Abonnements en attente</div>
+      <div class="text-2xl font-bold">{{ pendingSubscriptions().length }}</div>
+    </article>
+  </section>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <section class="rounded-lg border p-4 bg-white dark:bg-gray-800">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-semibold">Paiements commandes</h2>
+        <a routerLink="/admin/payments" class="text-sm underline">Ouvrir la page complete</a>
+      </div>
+      @if (loading()) {
+        <p class="text-sm text-gray-500">Chargement...</p>
+      } @else if (pendingPayments().length === 0) {
+        <p class="text-sm text-gray-500">Aucun paiement en attente.</p>
+      } @else {
+        <div class="space-y-2">
+          @for (payment of pendingPayments().slice(0, 5); track payment.orderId) {
+            <article class="rounded border p-3 text-sm">
+              <div class="font-semibold">{{ payment.userEmail }}</div>
+              <div class="text-gray-500">{{ payment.createdAt | date: 'short' }}</div>
+              <div class="font-bold">{{ payment.totalAmount | currency: 'EUR' }}</div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="rounded-lg border p-4 bg-white dark:bg-gray-800">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="font-semibold">Demandes d'abonnement</h2>
+        <a routerLink="/admin/subscriptions" class="text-sm underline">Ouvrir la page complète</a>
+      </div>
+      @if (loading()) {
+        <p class="text-sm text-gray-500">Chargement...</p>
+      } @else if (pendingSubscriptions().length === 0) {
+        <p class="text-sm text-gray-500">Aucune demande en attente.</p>
+      } @else {
+        <div class="space-y-2">
+          @for (sub of pendingSubscriptions(); track sub.id) {
+            <article class="rounded border p-3 text-sm">
+              <div class="font-semibold">{{ sub.planLabel }} ({{ sub.subscriptionType }})</div>
+              <div class="text-gray-500">Carte: **** {{ sub.cardLast4 }} | Montant: {{ sub.planAmountEur | currency: 'EUR' }}</div>
+              <div class="mt-2 flex gap-2">
+                <button
+                  class="px-3 py-1 rounded bg-green-600 text-white text-xs font-semibold"
+                  [disabled]="processingSubscriptionId() === sub.id"
+                  (click)="approveSubscription(sub.id || '')"
+                >
+                  Valider
+                </button>
+                <button
+                  class="px-3 py-1 rounded bg-red-600 text-white text-xs font-semibold"
+                  [disabled]="processingSubscriptionId() === sub.id"
+                  (click)="rejectSubscription(sub.id || '')"
+                >
+                  Refuser
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  </div>
+
+  <section class="mt-4 rounded-lg border p-4 bg-white dark:bg-gray-800">
+    <h2 class="font-semibold mb-3">Retours à valider</h2>
+    @if (loading()) {
+      <p class="text-sm text-gray-500">Chargement...</p>
+    } @else if (pendingReturns().length === 0) {
+      <p class="text-sm text-gray-500">Aucun retour en attente de validation.</p>
+    } @else {
+      <div class="space-y-2">
+        @for (ret of pendingReturns(); track ret.orderId) {
+          <article class="rounded border p-3 text-sm flex items-center justify-between">
+            <div>
+              <div class="font-semibold">Commande #{{ ret.orderId }}</div>
+              <div class="text-gray-500">{{ ret.userEmail }}</div>
+              <div class="text-xs mt-1">{{ ret.reason }}</div>
+              <div class="font-bold mt-1">{{ ret.refundAmount | currency: 'EUR' }} - {{ ret.relayAddress }}</div>
+            </div>
+            <div class="flex gap-2">
+              <button
+                (click)="approveReturn(ret.orderId)"
+                [disabled]="processingReturnOrderId() === ret.orderId"
+                class="px-3 py-1 rounded bg-green-600 text-white text-xs font-semibold hover:bg-green-700 disabled:opacity-50"
+              >
+                Valider
+              </button>
+              <button
+                (click)="rejectReturn(ret.orderId)"
+                [disabled]="processingReturnOrderId() === ret.orderId"
+                class="px-3 py-1 rounded bg-red-600 text-white text-xs font-semibold hover:bg-red-700 disabled:opacity-50"
+              >
+                Refuser
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="mt-4 rounded-lg border p-4 bg-white dark:bg-gray-800">
+    <h2 class="font-semibold mb-3">Commandes à livrer</h2>
+    @if (loading()) {
+      <p class="text-sm text-gray-500">Chargement...</p>
+    } @else if (shippedOrders().length === 0) {
+      <p class="text-sm text-gray-500">Aucune commande envoyée en attente de livraison.</p>
+    } @else {
+      <div class="space-y-2">
+        @for (order of shippedOrders(); track order.id) {
+          <article class="rounded border p-3 text-sm flex items-center justify-between">
+            <div>
+              <div class="font-semibold">#{{ order.id }}</div>
+              <div class="text-gray-500">{{ order.user_email }}</div>
+              <div class="font-bold">{{ order.total_amount | currency: 'EUR' }}</div>
+            </div>
+            <button
+              (click)="markDelivered(order.id)"
+              [disabled]="processingOrderId() === order.id"
+              class="px-3 py-1 rounded bg-green-600 text-white text-xs font-semibold hover:bg-green-700 disabled:opacity-50"
+            >
+              Commande livrée
+            </button>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="mt-4 rounded-lg border p-4 bg-white dark:bg-gray-800">
+    <h2 class="font-semibold mb-3">Tickets assistance recents</h2>
+    @if (loading()) {
+      <p class="text-sm text-gray-500">Chargement...</p>
+    } @else if (tickets().length === 0) {
+      <p class="text-sm text-gray-500">Aucun ticket.</p>
+    } @else {
+      <div class="space-y-2">
+        @for (ticket of tickets(); track ticket.ticket_id) {
+          <article class="rounded border p-3 text-sm flex items-center justify-between">
+            <div>
+              <div class="font-semibold">{{ ticket.ticket_id }}</div>
+              <div class="text-gray-500">{{ ticket.subject }}</div>
+            </div>
+            <div class="text-right">
+              <div class="uppercase text-xs">{{ ticket.status }}</div>
+              <div class="text-gray-500">{{ ticket.updated_at | date: 'short' }}</div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</main>

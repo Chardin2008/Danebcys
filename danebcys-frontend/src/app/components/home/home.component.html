@@ -1,0 +1,204 @@
+<main class="min-h-screen pb-10 max-w-[1500px] mx-auto">
+  <section class="relative w-full h-72 md:h-96 overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-r from-gray-900 to-gray-700"></div>
+    <div class="relative z-10 container mx-auto h-full px-6 flex items-center justify-between">
+      <div class="text-white max-w-xl fade-in">
+        <h1 class="text-3xl md:text-5xl font-bold mb-4">{{ t('home.hero.title') }}</h1>
+        <p class="mb-6">{{ t('home.hero.subtitle') }}</p>
+        <a routerLink="/search" class="bg-white text-gray-900 px-6 py-2 rounded font-bold hover:bg-gray-100 hover:opacity-90 hover:scale-[1.02] transition">
+          {{ t('home.hero.cta') }}
+        </a>
+      </div>
+      <img src="https://www.237online.com/wp-content/uploads/2022/09/iPhone-14.jpg.webp" alt="telephones" class="hidden md:block w-1/2 object-contain opacity-80" />
+    </div>
+  </section>
+
+  <div class="container mx-auto px-4 py-8 space-y-8">
+    @if (actionMessage()) {
+      <div class="bg-blue-50 border border-blue-200 text-blue-700 rounded-lg p-3">{{ actionMessage() }}</div>
+    }
+    @if (favoriteAddedPopup()) {
+      <div class="fixed bottom-6 right-6 z-50 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg p-4 flex items-center gap-4 fade-in">
+        <span class="text-green-600 dark:text-green-400"><i class="fas fa-check-circle text-xl"></i></span>
+        <div>
+          <p class="font-semibold text-gray-900 dark:text-gray-100">{{ t('home.favoriteAdded') }}</p>
+          <a routerLink="/account/favorites" (click)="closeFavoritePopup()" class="text-sm text-blue-600 hover:underline font-medium">
+            {{ t('home.viewFavorites') }}
+          </a>
+        </div>
+        <button (click)="closeFavoritePopup()" class="text-gray-400 hover:text-gray-600 ml-2" aria-label="Fermer">&times;</button>
+      </div>
+    }
+    @if (pageError()) {
+      <div class="bg-red-50 border border-red-200 text-red-700 rounded-lg p-3">{{ pageError() }}</div>
+    }
+
+    <section class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-2xl font-bold">{{ t('home.best') }}</h2>
+  </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        @for (product of bestSellingProducts(); track product.productId) {
+          <article class="rounded-xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
+            <a [routerLink]="['/product', product.productId]" class="block">
+              <img [src]="getProductImage(product)" [alt]="product.title" class="h-44 w-full object-cover rounded-t-xl" />
+            </a>
+            <div class="p-3">
+              <a [routerLink]="['/product', product.productId]" class="font-semibold text-sm line-clamp-2 hover:text-brand-accent block">{{ product.title }}</a>
+              <p class="text-xs text-gray-500 mt-1">Vendus: {{ product.quantitySold || 0 }} · {{ (product.reviewsCount ?? 0) > 0 ? (product.reviewsCount + ' avis') : 'Aucun avis' }}</p>
+              <div class="mt-2 font-bold text-brand-accent">{{ product.price | currency: 'EUR' }}</div>
+              <div class="grid grid-cols-2 gap-2 mt-3">
+                <button (click)="addToCart(product)" class="text-xs bg-brand-accent text-brand-DEFAULT py-2 rounded font-semibold hover:opacity-90 hover:scale-[1.02] transition">{{ t('home.addToCart') }}</button>
+                <button (click)="toggleFavorite(product.productId)" class="text-xs border rounded py-2 font-semibold hover:opacity-90 hover:scale-[1.02] transition">
+                  {{ isFavorite(product.productId) ? t('home.unfavorite') : t('home.favorite') }}
+                </button>
+    </div>
+        </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <section class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-2xl font-bold">{{ t('home.flash') }}</h2>
+        <a routerLink="/search" [queryParams]="{ flash: 'true' }" class="text-sm text-brand-accent hover:underline font-semibold">Voir toutes les ventes flash</a>
+      </div>
+      @if (flashSaleProducts().length === 0) {
+        <div class="text-sm text-gray-500">{{ t('home.flashEmpty') }}</div>
+      } @else {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          @for (product of flashSaleProducts(); track product.productId) {
+            <article class="rounded-xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
+              <a [routerLink]="['/product', product.productId]" class="block">
+                <img [src]="getProductImage(product)" [alt]="product.title" class="h-44 w-full object-cover rounded-t-xl" />
+              </a>
+              <div class="p-3">
+                <a [routerLink]="['/product', product.productId]" class="font-semibold text-sm line-clamp-2 hover:text-brand-accent block">{{ product.title }}</a>
+                <p class="text-xs text-gray-500 mt-1">{{ (product.reviewsCount ?? 0) > 0 ? (product.reviewsCount + ' avis') : 'Aucun avis' }}</p>
+                <div class="mt-2">
+                  @if (product.basePrice && product.basePrice > product.price) {
+                    <span class="text-xs text-gray-500 line-through mr-2">{{ product.basePrice | currency: 'EUR' }}</span>
+                  }
+                  <span class="font-bold text-red-600">{{ product.price | currency: 'EUR' }}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 mt-3">
+                  <button (click)="addToCart(product)" class="text-xs bg-brand-accent text-brand-DEFAULT py-2 rounded font-semibold">{{ t('home.addToCart') }}</button>
+                  <button (click)="toggleFavorite(product.productId)" class="text-xs border rounded py-2 font-semibold">
+                    {{ isFavorite(product.productId) ? t('home.unfavorite') : t('home.favorite') }}
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md">
+      <h2 class="text-2xl font-bold mb-4">{{ t('home.trending') }}</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        @for (product of trendingProducts(); track product.productId) {
+          <article class="rounded-xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
+            <a [routerLink]="['/product', product.productId]" class="block">
+              <img [src]="getProductImage(product)" [alt]="product.title" class="h-44 w-full object-cover rounded-t-xl" />
+            </a>
+            <div class="p-3">
+              <a [routerLink]="['/product', product.productId]" class="font-semibold text-sm line-clamp-2 hover:text-brand-accent block">{{ product.title }}</a>
+              <p class="text-xs text-gray-500 mt-1">{{ product.viewsCount }} {{ t('home.views') }} · {{ (product.reviewsCount ?? 0) > 0 ? (product.reviewsCount + ' avis') : 'Aucun avis' }}</p>
+              <div class="mt-2 font-bold text-brand-accent">{{ product.price | currency: 'EUR' }}</div>
+              <div class="grid grid-cols-2 gap-2 mt-3">
+                <button (click)="addToCart(product)" class="text-xs bg-brand-accent text-brand-DEFAULT py-2 rounded font-semibold hover:opacity-90 hover:scale-[1.02] transition">{{ t('home.addToCart') }}</button>
+                <button (click)="toggleFavorite(product.productId)" class="text-xs border rounded py-2 font-semibold hover:opacity-90 hover:scale-[1.02] transition">
+                  {{ isFavorite(product.productId) ? t('home.unfavorite') : t('home.favorite') }}
+                </button>
+              </div>
+            </div>
+          </article>
+          }
+        </div>
+    </section>
+
+    <section class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md">
+      <h2 class="text-2xl font-bold mb-4">{{ t('home.mini') }}</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        @for (product of miniPriceProducts(); track product.productId) {
+          <article class="rounded-xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
+            <a [routerLink]="['/product', product.productId]" class="block">
+              <img [src]="getProductImage(product)" [alt]="product.title" class="h-44 w-full object-cover rounded-t-xl" />
+            </a>
+            <div class="p-3">
+              <a [routerLink]="['/product', product.productId]" class="font-semibold text-sm line-clamp-2 hover:text-brand-accent block">{{ product.title }}</a>
+              <div class="mt-2 font-bold text-brand-accent">{{ product.price | currency: 'EUR' }}</div>
+              <div class="grid grid-cols-2 gap-2 mt-3">
+                <button (click)="addToCart(product)" class="text-xs bg-brand-accent text-brand-DEFAULT py-2 rounded font-semibold">{{ t('home.addToCart') }}</button>
+                <button (click)="toggleFavorite(product.productId)" class="text-xs border rounded py-2 font-semibold">
+                  {{ isFavorite(product.productId) ? t('home.unfavorite') : t('home.favorite') }}
+                </button>
+      </div>
+    </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <div class="bg-brand-secondary text-white p-6 rounded-lg shadow-md">
+      <h2 class="text-xl font-bold mb-4">Decouvrir les pepites DANEBCYS</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <a routerLink="/search" [queryParams]="{ tag: 'local' }" class="flex bg-brand-light rounded overflow-hidden cursor-pointer hover:shadow-xl transition transform hover:-translate-y-1">
+          <div class="w-1/3 bg-gray-200">
+            <img src="https://tse3.mm.bing.net/th/id/OIP.OU7MPTNQAIDTtSM6aATA-AHaHa?rs=1&pid=ImgDetMain&o=7&rm=3" class="h-full w-full object-cover" alt="Artisanat">
+          </div>
+          <div class="w-2/3 p-4 flex flex-col justify-center">
+            <h4 class="font-bold text-brand-accent">Artisanat Local</h4>
+            <p class="text-xs text-gray-300 mt-1">Createurs francais uniques</p>
+          </div>
+        </a>
+        <a routerLink="/search" [queryParams]="{ tag: 'vintage' }" class="flex bg-brand-light rounded overflow-hidden cursor-pointer hover:shadow-xl transition transform hover:-translate-y-1">
+          <div class="w-1/3 bg-gray-200">
+            <img src="https://tse4.mm.bing.net/th/id/OIP.oqZXWnfSgosmWaGtMeKmEAHaHa?rs=1&pid=ImgDetMain&o=7&rm=3" class="h-full w-full object-cover" alt="Mode vintage">
+          </div>
+          <div class="w-2/3 p-4 flex flex-col justify-center">
+            <h4 class="font-bold text-brand-accent">Mode Vintage</h4>
+            <p class="text-xs text-gray-300 mt-1">Pieces rares des annees 90</p>
+          </div>
+        </a>
+        <a routerLink="/search" [queryParams]="{ tag: 'refurbished' }" class="flex bg-brand-light rounded overflow-hidden cursor-pointer hover:shadow-xl transition transform hover:-translate-y-1">
+          <div class="w-1/3 bg-gray-200">
+            <img src="https://portail.free.fr/_next/image/?url=https:%2F%2Fportail.free.fr%2Fmedia%2FPortail_Reconditionne_2024_960x540_6f2e28823d.png&w=640&q=75" class="h-full w-full object-cover" alt="Reconditionne">
+          </div>
+          <div class="w-2/3 p-4 flex flex-col justify-center">
+            <h4 class="font-bold text-brand-accent">Reconditionne</h4>
+            <p class="text-xs text-gray-300 mt-1">Bon pour la planete et le portefeuille</p>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <section class="w-full">
+      <div class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{{ t('home.sponsored') }}</div>
+      <div class="ad-video-container rounded-lg overflow-hidden shadow-md block">
+        <iframe
+          class="promo-video"
+          src="https://www.youtube.com/embed/pBM2xyco_Kg?autoplay=1&mute=1&loop=1&playlist=pBM2xyco_Kg&controls=0&modestbranding=1&rel=0&playsinline=1"
+          title="Bande-annonce officielle EA SPORTS FC 26"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          referrerpolicy="strict-origin-when-cross-origin"
+        ></iframe>
+        <a class="ad-video-overlay" [href]="'https://www.ea.com/fr/games/ea-sports-fc/fc-26/buy'" (click)="openFc26BuyPage($event)">
+          <span class="ad-video-cta">{{ t('home.buyFc26') }}</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md border-t-4 border-brand-accent">
+      <h2 class="text-xl font-bold mb-2">{{ t('home.sellTitle') }}</h2>
+      <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">{{ t('seller.subtitle') }}</p>
+      <a routerLink="/seller" class="inline-flex items-center gap-2 border-2 border-brand-light dark:border-white px-4 py-2 rounded font-bold hover:bg-brand-light hover:text-white transition">
+        <i class="fas fa-plus-circle"></i>
+        {{ t('home.sellCta') }}
+      </a>
+    </section>
+  </div>
+</main>
+

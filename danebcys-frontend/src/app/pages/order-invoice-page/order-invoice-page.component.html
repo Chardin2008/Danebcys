@@ -1,0 +1,57 @@
+<main class="max-w-[600px] mx-auto p-6 min-h-screen">
+  @if (loading()) {
+    <p class="text-gray-500">Chargement de la facture...</p>
+  } @else if (error()) {
+    <div class="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">{{ error() }}</div>
+    <a routerLink="/orders" class="inline-block mt-4 text-blue-600 underline">Retour aux commandes</a>
+  } @else {
+    <div class="bg-white dark:bg-gray-800 rounded-lg border p-8 print:border-0 print:shadow-none" id="invoice-content">
+      <div class="flex items-center gap-3 mb-6">
+        <img src="/images/logo_danebcys.png" alt="DANEBCYS" class="h-12" />
+        <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-200">DANEBCYS Market</h1>
+      </div>
+      <h2 class="text-xl font-semibold mb-4">Facture {{ invoiceNumber() }}</h2>
+      <p class="mb-4"><strong>Date :</strong> {{ createdAt() | date: 'longDate' }}</p>
+      @if (items().length > 0) {
+        <div class="overflow-x-auto mb-4">
+          <table class="w-full border-collapse border border-gray-200 dark:border-gray-600 text-sm">
+            <thead>
+              <tr class="bg-gray-100 dark:bg-gray-700">
+                <th class="text-left p-2 border border-gray-200 dark:border-gray-600">Article</th>
+                <th class="p-2 border border-gray-200 dark:border-gray-600">Qté</th>
+                <th class="p-2 border border-gray-200 dark:border-gray-600">Prix unit.</th>
+                <th class="p-2 border border-gray-200 dark:border-gray-600">Sous-total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of items(); track $index) {
+                <tr>
+                  <td class="p-2 border border-gray-200 dark:border-gray-600">{{ item.title }}</td>
+                  <td class="p-2 border border-gray-200 dark:border-gray-600 text-center">{{ item.quantity }}</td>
+                  <td class="p-2 border border-gray-200 dark:border-gray-600">{{ item.price | currency: 'EUR' }}</td>
+                  <td class="p-2 border border-gray-200 dark:border-gray-600">{{ item.subtotal | currency: 'EUR' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      <p class="mb-4"><strong>Montant total :</strong> {{ totalAmount() | currency: 'EUR' }}</p>
+      @if (qrDataUrl()) {
+        <div class="my-6">
+          <p class="text-sm text-gray-500 mb-2">Code QR de la facture :</p>
+          <img [src]="qrDataUrl()" alt="QR Facture" class="w-48 h-48" />
+        </div>
+      }
+    </div>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <button (click)="downloadInvoice()" class="bg-brand-accent text-brand-DEFAULT font-bold px-6 py-2 rounded">
+        Télécharger la facture
+      </button>
+      <button (click)="goHome()" class="border px-6 py-2 rounded font-medium">
+        Nouvelle commande
+      </button>
+      <a routerLink="/orders" class="border px-6 py-2 rounded font-medium inline-block">Mes commandes</a>
+    </div>
+  }
+</main>

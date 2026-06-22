@@ -1,0 +1,78 @@
+<main class="max-w-[900px] mx-auto p-4 min-h-screen">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold">Gestion des catégories</h1>
+    <a routerLink="/admin/dashboard" class="text-sm text-blue-600 hover:underline">Retour dashboard</a>
+  </div>
+
+  @if (error()) {
+    <div class="mb-4 rounded border border-red-200 bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-400">{{ error() }}</div>
+  }
+
+  <section class="rounded-lg border dark:border-gray-700 p-4 mb-6 bg-white dark:bg-gray-800">
+    <h2 class="font-semibold mb-3">Ajouter une catégorie</h2>
+    <div class="flex flex-col sm:flex-row gap-3">
+      <input
+        type="text"
+        [(ngModel)]="newCategoryName"
+        placeholder="Nom de la catégorie"
+        class="flex-1 border rounded px-3 py-2 text-sm dark:bg-gray-900 dark:border-gray-700"
+      />
+      <select
+        [(ngModel)]="newCategoryParentId"
+        class="border rounded px-3 py-2 text-sm dark:bg-gray-900 dark:border-gray-700 min-w-[200px]"
+      >
+        @for (opt of parentOptions(); track opt.id || 'root') {
+          <option [value]="opt.id">{{ opt.indent }}{{ opt.name }}</option>
+        }
+      </select>
+      <button
+        (click)="addCategory()"
+        [disabled]="adding() || !newCategoryName.trim()"
+        class="px-4 py-2 bg-green-600 text-white font-semibold rounded hover:bg-green-700 disabled:opacity-50"
+      >
+        {{ adding() ? 'Ajout...' : 'Ajouter' }}
+      </button>
+    </div>
+  </section>
+
+  @if (loading()) {
+    <p class="text-sm text-gray-500">{{ t('common.loading') }}</p>
+  } @else {
+    <section class="rounded-lg border dark:border-gray-700 overflow-hidden bg-white dark:bg-gray-800">
+      <h2 class="font-semibold p-4 border-b dark:border-gray-700">Catégories existantes</h2>
+      <div class="divide-y dark:divide-gray-700">
+        @for (parent of categories(); track parent.id) {
+          <div class="p-4">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold">{{ parent.name }}</span>
+              <span class="text-xs text-gray-500">(racine)</span>
+              <button
+                (click)="deleteCategory(parent.id, parent.name)"
+                [disabled]="processingId() === parent.id"
+                class="px-3 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700 disabled:opacity-50"
+              >
+                Supprimer
+              </button>
+            </div>
+            @if (parent.children?.length) {
+              <ul class="mt-2 ml-4 space-y-1">
+                @for (child of parent.children; track child.id) {
+                  <li class="flex items-center justify-between py-1">
+                    <span class="text-sm">↳ {{ child.name }}</span>
+                    <button
+                      (click)="deleteCategory(child.id, child.name)"
+                      [disabled]="processingId() === child.id"
+                      class="px-2 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700 disabled:opacity-50"
+                    >
+                      Supprimer
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
+      </div>
+    </section>
+  }
+</main>

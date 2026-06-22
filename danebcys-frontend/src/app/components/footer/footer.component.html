@@ -1,0 +1,65 @@
+<footer class="bg-brand-secondary text-gray-300 text-sm">
+  <button
+    type="button"
+    (click)="scrollToTop()"
+    class="block w-full bg-brand-light py-4 text-center hover:bg-gray-700 text-white font-bold text-xs transition cursor-pointer border-0"
+  >
+    Retour en haut
+  </button>
+
+  <div class="container mx-auto px-4 py-10">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div>
+        <h3 class="font-bold text-white mb-4">Pour mieux nous connaître</h3>
+        <ul class="space-y-2 text-xs">
+          <li><a href="#" class="hover:underline">À propos de DANEBCYS</a></li>
+          <li><a href="#" class="hover:underline">Carrières</a></li>
+          <li><a href="#" class="hover:underline">Durabilité</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="font-bold text-white mb-4">Gagnez de l'argent</h3>
+        <ul class="space-y-2 text-xs">
+          <li class="font-bold text-brand-accent"><a routerLink="/seller" class="hover:underline">Vendez sur DANEBCYS</a></li>
+          <li><a routerLink="/seller" class="hover:underline">Déposer une annonce</a></li>
+          <li><a href="#" class="hover:underline">Devenez partenaire</a></li>
+          <li><a href="#" class="hover:underline">Expédié par DANEBCYS</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="font-bold text-white mb-4">Moyens de paiement</h3>
+        <ul class="space-y-2 text-xs">
+          <li><a href="#" class="hover:underline">Cartes de crédit</a></li>
+          <li><a href="#" class="hover:underline">Paiement en plusieurs fois</a></li>
+          <li class="flex items-center gap-2 mt-2">
+            <i class="fab fa-cc-visa text-2xl"></i>
+            <i class="fab fa-cc-mastercard text-2xl"></i>
+            <i class="fab fa-cc-paypal text-2xl"></i>
+            <i class="fas fa-lock text-green-400"></i>
+          </li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="font-bold text-white mb-4">Besoin d'aide ?</h3>
+        <ul class="space-y-2 text-xs">
+          <li><a href="#" class="hover:underline">Voir ou suivre vos commandes</a></li>
+          <li><a href="#" class="hover:underline">Tarifs et options de livraison</a></li>
+          <li><a href="#" class="hover:underline">Retours et remplacements</a></li>
+          <li><a href="#" class="hover:underline">Aide</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-brand-DEFAULT py-8 border-t border-gray-700 text-center text-xs">
+    <div class="mb-4">
+      <img src="images/logo_danebcys.png" alt="Logo" class="h-6 mx-auto opacity-70">
+    </div>
+    <div class="flex justify-center gap-4 mb-2">
+      <a href="#" class="hover:underline">Conditions générales de vente</a>
+      <a href="#" class="hover:underline">Vos informations personnelles</a>
+      <a href="#" (click)="openCookiePreferences($event)" class="hover:underline cursor-pointer">{{ t('footer.cookies') }}</a>
+    </div>
+    <p>© 2025-2026, DANEBCYS, Inc. ou ses filiales.</p>
+  </div>
+</footer>

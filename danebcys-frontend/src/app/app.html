@@ -1,0 +1,27 @@
+<app-header
+  [isDarkMode]="isDarkMode"
+  (menuToggle)="toggleMenu()"
+  (themeToggle)="toggleTheme()"
+></app-header>
+
+<app-nav
+  [isSidebarOpen]="isSidebarOpen"
+  (menuToggle)="toggleMenu()"
+></app-nav>
+
+<router-outlet />
+
+<app-footer></app-footer>
+
+<app-cookie-consent />
+
+@if (isInitialLoading) {
+  <div class="app-loader" aria-label="Chargement de DANEBCYS">
+    <div class="app-loader__content">
+      <img src="images/logo_danebcys.png" alt="DANEBCYS" class="app-loader__logo" />
+      <div class="app-loader__bar" aria-hidden="true">
+        <span></span>
+      </div>
+    </div>
+  </div>
+}
